@@ -442,30 +442,41 @@ a{color:inherit;text-decoration:none}
 .board-search:focus{border-color:var(--cinnabar)}
 @media(max-width:760px){.board-layout{grid-template-columns:1fr}}
 
-/* ===== 手机端竖排画板：画布在上 → 搜索框 → 笔墨 → 线条粗细 ===== */
-.phone-board{display:flex;flex-direction:column;gap:14px;max-width:680px;margin:0 auto}
+/* ===== 手机端竖排画板：画布在上 → 四个紧凑键位 → 搜索 → 笔墨 → 线条 ===== */
+#board .board-wrap{padding:10px 3vw 20px}
+#board .sec-head{margin-bottom:10px}
+#board .sec-head .num{font-size:.74rem;letter-spacing:1px}
+#board .sec-head h2{font-size:1.25rem;letter-spacing:2px}
+.phone-board{display:flex;flex-direction:column;gap:7px;max-width:680px;margin:0 auto}
 .phone-board .canvas-box{background:#efe6d2}
-.phone-board #boardCanvas{height:340px}
-.phone-board .board-status{margin-top:8px}
-.pb-block{background:rgba(255,252,244,.7);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
-.pb-label{display:block;font-size:.88rem;font-weight:600;color:var(--ink);letter-spacing:1px;margin-bottom:8px}
-.pb-search-line{display:flex;gap:8px;align-items:stretch}
-.pb-search-line .board-search{flex:1;margin:0;padding:10px 12px;font-size:.92rem;height:42px}
-.pb-go{flex:none;padding:0 16px;height:42px;border:1px solid var(--cinnabar);background:var(--cinnabar);color:#fff;
-  border-radius:3px;font-size:.86rem;cursor:pointer;font-family:inherit;white-space:nowrap}
+.phone-board #boardCanvas{height:250px}
+.phone-board .ink-swatches{gap:7px;margin:0}
+.phone-board .ink-swatches .ink-dot{width:22px;height:22px}
+.pb-block{background:rgba(255,252,244,.7);border:1px solid var(--line);border-radius:5px;padding:7px 10px}
+.pb-label{display:block;font-size:.8rem;font-weight:600;color:var(--ink);letter-spacing:1px;margin-bottom:5px}
+.pb-search-line{display:flex;gap:6px;align-items:stretch}
+.pb-search-line .board-search{flex:1;margin:0;padding:6px 9px;font-size:.82rem;height:34px;
+  border:1px solid var(--line);border-radius:3px;background:#f4ecd8;font-family:inherit;color:var(--ink);outline:none}
+.pb-search-line .board-search:focus{border-color:var(--cinnabar)}
+.pb-go{flex:none;padding:0 12px;height:34px;border:1px solid var(--cinnabar);background:var(--cinnabar);color:#fff;
+  border-radius:3px;font-size:.8rem;cursor:pointer;font-family:inherit;white-space:nowrap}
 .pb-go:active{opacity:.85}
-.pb-hit{font-size:.78rem;color:var(--ink2);margin:8px 0 0;min-height:1.1em}
+.pb-hit{font-size:.72rem;color:var(--ink2);margin:5px 0 0;min-height:1.1em}
 .pb-hit b{color:var(--cinnabar)}
-.pb-inline{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink2);margin-right:16px}
+.pb-inline{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;color:var(--ink2);white-space:nowrap}
 .pb-inline input[type=range]{width:120px;accent-color:var(--cinnabar)}
-.pb-sub{display:flex;flex-wrap:wrap;gap:8px 0}
-.pb-range-line{display:flex;align-items:center;gap:10px}
-.pb-range-line input[type=range]{flex:1;accent-color:var(--cinnabar)}
-.pb-range-min,.pb-range-max{font-size:.76rem;color:var(--ink2)}
-.pb-range-val{min-width:26px;text-align:right;font-size:.84rem;color:var(--cinnabar);font-weight:600}
-.pb-actions{display:flex;flex-wrap:wrap;gap:8px}
-.pb-actions .btn{flex:1;min-width:70px}
-@media(max-width:420px){.phone-board #boardCanvas{height:300px}}
+.pb-sub{display:flex;flex-wrap:wrap;gap:6px 0}
+.pb-ink-line{display:flex;align-items:center;gap:10px}
+.pb-ink-line .pb-label{margin:0;white-space:nowrap}
+.pb-range-line{display:flex;align-items:center;gap:8px}
+.pb-range-line .pb-label-inline{margin:0;min-width:56px;white-space:nowrap;font-size:.78rem}
+.pb-range-line input[type=range]{flex:1;min-width:0;accent-color:var(--cinnabar)}
+.pb-range-min,.pb-range-max{font-size:.72rem;color:var(--ink2)}
+.pb-range-val{min-width:20px;text-align:right;font-size:.78rem;color:var(--cinnabar);font-weight:600}
+.pb-actions{display:flex;gap:6px;margin-top:6px}
+.pb-actions .btn{flex:1;min-width:0;padding:6px 2px;font-size:.74rem;letter-spacing:0;border-radius:3px}
+@media(max-width:420px){.phone-board #boardCanvas{height:230px}}
+@media(min-height:740px){.phone-board #boardCanvas{height:290px}}
 
 /* 分页 */
 .pager .btn{margin:0 2px}
@@ -712,10 +723,16 @@ window.fetch = function(input, opts){
     <div class="sec-head"><span class="num">肆 · 临摹</span><h2>临摹画板</h2></div>
 
     <div class="phone-board">
-      <!-- ① 画布置顶 -->
+      <!-- ① 画布置顶 + 下方四个紧凑键位 -->
       <div class="pb-canvas">
         <div class="canvas-box"><canvas id="boardCanvas"></canvas></div>
-        <div class="board-status" id="boardStatus">0 笔</div>
+        <div class="board-actions pb-actions">
+          <button class="btn" onclick="undoStroke()">撤销</button>
+          <button class="btn" onclick="clearBoard()">清空</button>
+          <button class="btn" onclick="saveBoard()">保存PNG</button>
+          <button class="btn primary" onclick="uploadBoard()">存云端</button>
+        </div>
+        <input type="color" id="inkColor" value="#26221c" style="display:none" aria-hidden="true">
       </div>
 
       <!-- ② 搜索框：输入汉字 → 东巴文字形直接铺入画布 -->
@@ -728,8 +745,8 @@ window.fetch = function(input, opts){
         <div class="pb-hit" id="boardHit">输入汉字，对应的东巴文字形会自动铺在上方画布中</div>
       </div>
 
-      <!-- ③ 笔墨 -->
-      <div class="pb-block">
+      <!-- ③ 笔墨：只保留圆圈墨色 -->
+      <div class="pb-block pb-ink-line">
         <label class="pb-label">笔墨</label>
         <div class="ink-swatches" id="inkSwatches">
           <button type="button" class="ink-dot on" data-color="#26221c" style="background:#26221c" title="墨黑" onclick="pickInk(this)"></button>
@@ -740,30 +757,22 @@ window.fetch = function(input, opts){
           <button type="button" class="ink-dot" data-color="#b08d4f" style="background:#b08d4f" title="泥金" onclick="pickInk(this)"></button>
           <button type="button" class="ink-dot" data-color="#f7f0df" style="background:#f7f0df" title="宣白" onclick="pickInk(this)"></button>
         </div>
-        <label class="pb-inline">自定义墨色 <input type="color" id="inkColor" value="#26221c" onchange="pickInkFromInput()"></label>
       </div>
 
-      <!-- ④ 线条粗细 -->
+      <!-- ④ 线条粗细 + 范字浓度 + 参考格 -->
       <div class="pb-block">
-        <label class="pb-label" for="penSize">线条粗细</label>
         <div class="pb-range-line">
+          <span class="pb-label pb-label-inline">线条粗细</span>
           <span class="pb-range-min">细</span>
           <input type="range" id="penSize" min="1" max="24" value="6" oninput="applyPen()">
           <span class="pb-range-max">粗</span>
           <span class="pb-range-val" id="penVal">6</span>
         </div>
-      </div>
-
-      <!-- 辅助设置与操作 -->
-      <div class="pb-block pb-sub">
-        <label class="pb-inline">范字浓度 <input type="range" id="fadeRange" min="10" max="80" value="45" onchange="redraw()"></label>
-        <label class="pb-inline"><input type="checkbox" id="showGuide" checked onchange="redraw()"> 参考格</label>
-      </div>
-      <div class="board-actions pb-actions">
-        <button class="btn" onclick="undoStroke()">撤销</button>
-        <button class="btn" onclick="clearBoard()">清空</button>
-        <button class="btn" onclick="saveBoard()">保存PNG</button>
-        <button class="btn primary" onclick="uploadBoard()">存云端</button>
+        <div class="pb-range-line" style="margin-top:6px">
+          <span class="pb-label pb-label-inline">范字浓度</span>
+          <input type="range" id="fadeRange" min="10" max="80" value="45" onchange="redraw()">
+          <label class="pb-inline"><input type="checkbox" id="showGuide" checked onchange="redraw()"> 参考格</label>
+        </div>
       </div>
     </div>
   </div>
