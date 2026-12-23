@@ -188,11 +188,21 @@ a{color:inherit;text-decoration:none}
 .conv-input input{width:100%;padding:14px 16px;font-size:1.05rem;border:1px solid var(--line);
   border-radius:2px;background:#f4ecd8;font-family:inherit;outline:none}
 .conv-input input:focus{border-color:var(--cinnabar)}
-.quick{margin-top:20px}
-.quick p{font-size:.8rem;color:var(--ink2);margin-bottom:10px}
-.quick .qs{display:flex;flex-wrap:wrap;gap:8px}
-.quick .qs button{padding:6px 14px;border:1px solid var(--line);border-radius:20px;font-size:.9rem;transition:.2s}
-.quick .qs button:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+.quick{margin-top:22px}
+.quick p,.conv-rec p{font-size:.82rem;color:var(--ink2);letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.quick p::before,.conv-rec p::before{content:"";width:4px;height:14px;background:var(--cinnabar);border-radius:2px;flex:none}
+.quick .qs{display:flex;flex-wrap:wrap;gap:9px}
+.quick .qs button{padding:7px 16px;border:1px solid var(--line);border-radius:20px;font-size:.9rem;
+  background:rgba(255,252,244,.55);color:var(--ink);font-family:inherit;cursor:pointer;transition:.2s}
+.quick .qs button:hover{border-color:var(--cinnabar);color:var(--cinnabar);background:#fff4e4;transform:translateY(-1px)}
+.conv-rec{margin-top:30px}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:12px}
+.rec-card{padding:12px 8px 10px;border:1px solid var(--line);border-radius:3px;background:rgba(255,252,244,.55);
+  text-align:center;cursor:pointer;transition:.2s}
+.rec-card:hover{border-color:var(--cinnabar);background:#fff4e4;transform:translateY(-2px)}
+.rec-card img{width:100%;height:74px;object-fit:contain;display:block}
+.rec-card .rc-cn{display:block;font-size:.9rem;font-weight:600;color:var(--ink);margin-top:8px;letter-spacing:1px}
+.rec-card .rc-na{display:block;font-size:.7rem;color:var(--ink2);opacity:.75;margin-top:2px}
 .pick-glyphs{margin-top:24px}
 .pick-glyphs p{font-size:.8rem;color:var(--ink2);margin-bottom:10px}
 .pick-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:230px;overflow:auto;padding-right:4px}
@@ -675,7 +685,14 @@ window.fetch = function(input, opts){
       <input class="conv-input" id="convInput" placeholder="输入一个汉字，如「拉」「太阳」" onkeydown="if(event.key==='Enter')doConvert()">
       <button class="btn primary" onclick="doConvert()">转换</button>
     </div>
-    <div class="quick" id="quickTags"></div>
+    <div class="quick" id="quickTags">
+      <p>猜你想搜 · 点一下即转换</p>
+      <div class="qs" id="quickList"></div>
+    </div>
+    <div class="conv-rec" id="convRec">
+      <p>推荐字样 · 点选字形查看对应汉字与读音</p>
+      <div class="rec-grid" id="recGrid"></div>
+    </div>
     <div class="conv-out" id="convOut"><div class="state-box"></div></div>
   </div>
 </section>
@@ -887,6 +904,7 @@ function route() {
   if (h === '/dict' && !S.cats.length) loadDictMeta();
   if (h === '/culture' && !S.articles.length) loadArticles();
   if (h === '/me') loadFavorites();
+  if (h === '/convert') loadQuick();
   if (h === '/board') setTimeout(() => { if (boardCtx) { const cv = $('#boardCanvas'); cv.width = cv.parentElement.clientWidth || 800; cv.height = cv.parentElement.clientHeight || 460; redraw(); } }, 0);
 }
 window.addEventListener('hashchange', route);
@@ -1215,7 +1233,7 @@ let convResults = [];
 async function doConvert() {
   const kw = $('#convInput').value.trim();
   const out = $('#convOut'); setState(out, 'loading');
-  if (!kw) { setState(out, 'ready'); out.innerHTML = '<div class="empty">请输入一个汉字，或点选下方字形。</div>'; return; }
+  if (!kw) { setState(out, 'ready'); out.innerHTML = '<div class="empty">请输入一个汉字，或点选上方的「猜你想搜」「推荐字样」。</div>'; return; }
   try {
     const d = await api('/api/words?keyword=' + encodeURIComponent(kw) + '&size=24');
     convResults = d.items;
@@ -1231,12 +1249,29 @@ async function doConvert() {
     setState(out, 'ready');
   } catch (e) { setState(out, 'error'); }
 }
-async function loadQuick() {
-  try {
-    const d = await api('/api/words?size=12');
-    $('#quickTags').innerHTML = d.items.map(w =>
-      `<button class="tag" onclick="$('#convInput').value='${esc(w.cn.split('/')[0])}';doConvert()">${esc(w.cn)}</button>`).join('');
-  } catch (e) {}
+const QUICK_CN = ['阳光','将军','月亮','太阳','手','羊','马','家','花','鱼','树','春天','龙','虎','牛','人','吃','看'];
+const REC_CN = ['阳光','将军','月亮','太阳','手','羊','马','家','花','鱼','树','春天'];
+function pickWord(cn) {
+  const ws = (typeof __DATA__ !== 'undefined' && __DATA__.words) ? __DATA__.words : [];
+  return ws.find(w => (w.cn || '').split('/')[0] === cn) || null;
+}
+function loadQuick() {
+  const ql = $('#quickList');
+  if (ql) ql.innerHTML = QUICK_CN.map(cn =>
+    `<button type="button" onclick="quickConvert('${cn}')">${cn}</button>`).join('');
+  const rg = $('#recGrid');
+  if (rg) rg.innerHTML = REC_CN.map(cn => {
+    const w = pickWord(cn);
+    if (!w) return '';
+    return `<div class="rec-card" onclick="quickConvert('${cn}')" title="点选转换「${cn}」">` +
+      `<img loading="lazy" src="${w.glyph}" alt="${esc(cn)}">` +
+      `<span class="rc-cn">${esc(cn)}</span>` +
+      (w.na ? `<span class="rc-na">${esc(w.na)}</span>` : '') + `</div>`;
+  }).join('');
+}
+function quickConvert(cn) {
+  const inp = $('#convInput'); if (inp) inp.value = cn;
+  doConvert();
 }
 
 /* ---------- 文化 ---------- */
@@ -1574,6 +1609,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   route();
+  loadQuick();
   initFloatField();
   initBoard();
   renderSentence();
