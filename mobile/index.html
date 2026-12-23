@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>东巴文·四语数字词典</title><style>
+
+:root{
+  --paper:#e4dccb; --paper2:#d9cfb7; --ink:#26221c; --ink2:#4a4438;
+  --cinnabar:#a8342a; --cinnabar2:#c04536; --jade:#4a6b5d; --gold:#b08d4f;
+  --line:rgba(60,50,35,.26); --shadow:rgba(40,32,18,.18);
+  --ease:cubic-bezier(.22,.68,.16,1);
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--serif);color:var(--ink);background:var(--paper);
+  background-image:
+    radial-gradient(circle at 20% 10%,rgba(160,140,90,.06) 0,transparent 40%),
+    radial-gradient(circle at 80% 60%,rgba(120,100,60,.05) 0,transparent 45%),
+    repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(120,100,60,.015) 4px);
+  line-height:1.8;overflow-x:hidden;
+}
+img{display:block;max-width:100%}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--cinnabar);color:#fff}
+
+/* ============ 导航 ============ */
+#topbar{position:fixed;top:0;left:0;right:0;height:64px;z-index:60;display:flex;align-items:center;
+  padding:0 4vw;background:linear-gradient(180deg,rgba(228,220,203,.97),rgba(228,220,203,.82));
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:.4s var(--ease)}
+#topbar.solid{background:rgba(242,234,215,.98)}
+.brand{display:flex;align-items:center;gap:10px;font-size:1.15rem;font-weight:700;letter-spacing:2px}
+.brand .seal{width:34px;height:34px;background:var(--cinnabar);color:#fff;border-radius:4px;
+  display:grid;place-items:center;font-size:.8rem;line-height:1;letter-spacing:0;box-shadow:0 2px 6px var(--shadow)}
+.navlinks{display:flex;gap:6px;margin-left:auto}
+.navlinks a{padding:8px 16px;font-size:.92rem;color:var(--ink2);border-radius:3px;position:relative;transition:.25s}
+.navlinks a:hover{color:var(--cinnabar)}
+.navlinks a.active{color:var(--cinnabar)}
+.navlinks a.active:after{content:"";position:absolute;left:16px;right:16px;bottom:2px;height:2px;background:var(--cinnabar)}
+@media(max-width:720px){.navlinks a{padding:8px 9px;font-size:.82rem}.brand{font-size:.95rem}}
+
+/* ============ 视图 ============ */
+.view{display:none;min-height:100vh;padding-top:64px}
+.view.active{display:block;animation:viewIn .7s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:perspective(1200px) rotateX(1.5deg) translateY(16px)}to{opacity:1;transform:none}}
+
+/* ============ 首页 ============ */
+#home .hero{position:relative;height:calc(100vh - 64px);min-height:560px;max-height:900px;overflow:hidden;background:#2a2822}
+.hero-veil{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(rgba(245,238,220,.66),rgba(245,238,220,.72));}
+#floatCanvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;z-index:2;touch-action:none;-webkit-user-select:none;user-select:none}
+#floatCanvas:active{cursor:grabbing}
+.hero-inner{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;z-index:3;padding-bottom:110px}
+.hero h1{font-size:clamp(2.2rem,5.5vw,4.4rem);letter-spacing:10px;color:var(--ink);
+  text-shadow:0 2px 20px rgba(245,238,220,.9)}
+.hero .sub{margin-top:14px;font-size:clamp(.95rem,1.6vw,1.15rem);color:var(--ink2);
+  max-width:620px;letter-spacing:1px;text-shadow:0 1px 10px rgba(245,238,220,.9)}
+.hero .sub b{color:var(--cinnabar);font-weight:600}
+.hero-cta{margin-top:30px;display:flex;gap:16px;pointer-events:auto}
+.btn{padding:12px 28px;border:1px solid var(--ink);border-radius:2px;font-size:.95rem;letter-spacing:2px;
+  transition:.35s var(--ease);background:transparent}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--cinnabar);border-color:var(--cinnabar);color:#fff}
+.btn.primary:hover{background:var(--cinnabar2);border-color:var(--cinnabar2)}
+/* 三维字场独立区域（参照参考网页：一纸千年章节下，米色纸面） */
+.float-stage{position:relative;height:470px;margin:10px 0 30px;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,rgba(255,250,236,.55),rgba(233,223,198,.35));
+  border:1px solid var(--line);border-radius:3px}
+@media(max-width:720px){.float-stage{height:360px}}
+.hint-float{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:.78rem;
+  color:var(--ink2);letter-spacing:2px;opacity:.6;z-index:3;pointer-events:none;white-space:nowrap;text-align:center}
+.zoom-btns{position:absolute;right:12px;top:12px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.zoom-btns button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,250,236,.85);
+  color:var(--ink);font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.zoom-btns button:active{background:rgba(214,168,90,.35)}
+
+/* 轮播 */
+.carousel{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#2a2822;z-index:0}
+.carousel .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s var(--ease)}
+.carousel .slide.on{opacity:1}
+.carousel .slide img{width:100%;height:100%;object-fit:cover;animation:kenburns 8s var(--ease)}
+@keyframes kenburns{from{transform:scale(1)}to{transform:scale(1.07)}}
+.carousel .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 4vw 20px;color:#fff;
+  background:linear-gradient(transparent,rgba(0,0,0,.62));font-size:.9rem;letter-spacing:1px}
+.carousel .cap small{display:block;opacity:.75;font-size:.75rem;margin-top:2px}
+.car-arr{position:absolute;top:auto;bottom:66px;transform:none;width:44px;height:44px;border-radius:50%;
+  background:rgba(0,0,0,.34);color:#fff;font-size:1.4rem;display:grid;place-items:center;z-index:6;transition:.2s}
+.car-arr:hover{background:rgba(0,0,0,.55)}
+.car-arr.l{left:calc(50% - 54px)}.car-arr.r{left:calc(50% + 10px)}
+.car-dots{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:6}
+.car-dots i{width:22px;height:3px;background:rgba(255,255,255,.45);border-radius:2px;transition:.4s;cursor:pointer}
+.car-dots i.on{background:var(--cinnabar2);width:34px}
+
+/* 区块通用 */
+.section{padding:86px 6vw;max-width:1280px;margin:0 auto}
+.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:40px}
+.sec-head .num{font-size:.85rem;color:var(--cinnabar);letter-spacing:3px}
+.sec-head h2{font-size:1.9rem;letter-spacing:4px;font-weight:600}
+.sec-head:after{content:"";flex:1;height:1px;background:var(--line)}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;padding:10px 0 30px}
+.stat b{display:block;font-size:2.6rem;color:var(--cinnabar);font-weight:600;letter-spacing:1px}
+.stat span{font-size:.85rem;color:var(--ink2);letter-spacing:2px}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+.entries{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;perspective:900px}
+.entry{padding:30px 22px;background:rgba(255,252,244,.6);border:1px solid var(--line);border-radius:3px;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.entry:hover{transform:perspective(700px) rotateX(4deg) rotateY(-5deg) translateY(-8px);box-shadow:0 16px 30px var(--shadow)}
+.entry .en-num{color:var(--cinnabar);font-size:.8rem;letter-spacing:2px}
+.entry h3{font-size:1.4rem;margin:10px 0 8px;letter-spacing:3px}
+.entry p{font-size:.88rem;color:var(--ink2);line-height:1.7}
+.entry .arrow{display:inline-block;margin-top:16px;color:var(--cinnabar);font-size:1.2rem}
+@media(max-width:900px){.entries{grid-template-columns:repeat(2,1fr)}}
+
+.quote{display:block;margin-top:42px}
+.quote .qt{font-size:1.6rem;line-height:1.9;color:var(--ink);font-weight:600}
+.quote .qt:before{content:"「";color:var(--cinnabar)}
+.quote .qt:after{content:"」";color:var(--cinnabar)}
+.quote p{margin-top:18px;color:var(--ink2);font-size:.95rem}
+.quote-figure{margin:26px 0 0;text-align:center}
+.quote-figure .quote-link{display:inline-block;cursor:pointer}
+.quote-figure .quote-link:hover{opacity:.85}
+.quote img{width:100%;max-width:420px;display:block;margin:0 auto;border:5px solid #fff;box-shadow:0 8px 24px var(--shadow)}
+.quote figcaption{font-size:.8rem;color:var(--ink2);margin-top:10px;text-align:center;letter-spacing:.5px}
+.quote figcaption a{color:var(--ink2);text-decoration:none;border-bottom:1px dashed var(--cinnabar);cursor:pointer}
+.quote figcaption a:hover{color:var(--cinnabar)}
+.quote .quote-tip{font-size:.75rem;color:var(--cinnabar);text-align:center;margin-top:6px;letter-spacing:1px}
+@media(max-width:800px){.quote img{max-width:92vw}}
+
+.explore-next{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);text-align:center;cursor:pointer;color:var(--cinnabar);user-select:none;transition:opacity .3s;z-index:6}
+.explore-next:hover{opacity:.65}
+.explore-arrow{font-size:1.15rem;line-height:1;animation:bob 2.4s infinite}
+.explore-label{font-size:.68rem;letter-spacing:.28em;margin-top:2px;color:var(--ink2);text-shadow:0 1px 6px rgba(245,238,220,.9)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+
+/* 渐入 */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ 词典 ============ */
+.dict-wrap{max-width:1280px;margin:0 auto;padding:34px 5vw 80px}
+.searchbar{position:sticky;top:64px;z-index:30;background:var(--paper);padding:14px 0 18px}
+.searchbar input{width:100%;padding:15px 20px 15px 48px;font-size:1rem;font-family:inherit;
+  border:1px solid var(--line);border-radius:3px;background:rgba(255,253,246,.9);color:var(--ink);outline:none;transition:.3s}
+.searchbar input:focus{border-color:var(--cinnabar);box-shadow:0 4px 16px rgba(168,52,42,.12)}
+.search-icon{position:absolute;left:18px;top:50%;transform:translateY(-30%);color:var(--cinnabar)}
+.result-meta{margin:8px 2px 20px;font-size:.85rem;color:var(--ink2)}
+.result-meta b{color:var(--cinnabar)}
+
+.dict-body{display:grid;grid-template-columns:190px 1fr;gap:28px}
+.filters h4{font-size:.8rem;color:var(--ink2);letter-spacing:2px;margin-bottom:10px;
+  padding-bottom:8px;border-bottom:1px solid var(--line)}
+.filters .ftabs{display:flex;gap:6px;margin-bottom:16px}
+.filters .ftabs button{flex:1;padding:6px;font-size:.78rem;border:1px solid var(--line);border-radius:2px;color:var(--ink2)}
+.filters .ftabs button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tag{display:block;width:100%;text-align:left;padding:8px 12px;margin-bottom:4px;font-size:.88rem;
+  border-radius:3px;color:var(--ink2);transition:.2s}
+.tag:hover{background:rgba(168,52,42,.08)}
+.tag.on{background:var(--cinnabar);color:#fff}
+@media(max-width:820px){.dict-body{grid-template-columns:1fr}.filters{display:flex;flex-wrap:wrap;gap:14px}.filters>div{flex:1;min-width:140px}}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;perspective:900px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){.grid{grid-template-columns:repeat(2,1fr)}}
+.wcard{background:rgba(255,252,244,.7);border:1px solid var(--line);border-radius:3px;overflow:hidden;
+  cursor:pointer;transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.wcard:hover{transform:perspective(700px) rotateX(5deg) rotateY(-6deg) translateY(-6px);box-shadow:0 16px 28px var(--shadow)}
+.wcard .gw{height:150px;display:grid;place-items:center;background:linear-gradient(160deg,#e9dfc8,#ded2b4);position:relative}
+.wcard .gw img{width:118px;height:118px;object-fit:contain}
+.wcard .gw .badge{position:absolute;top:8px;right:8px;font-size:.62rem;color:var(--cinnabar);
+  border:1px solid var(--cinnabar);padding:1px 5px;border-radius:2px}
+.wcard .info{padding:12px 14px}
+.wcard .cn{font-size:1.25rem;font-weight:600;letter-spacing:2px}
+.wcard .py{font-size:.78rem;color:var(--ink2);margin-left:6px}
+.wcard .na{font-size:.82rem;color:var(--jade);margin-top:4px}
+.wcard .en{font-size:.78rem;color:var(--ink2);margin-top:6px;font-style:italic}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--ink2)}
+.empty b{color:var(--cinnabar);cursor:pointer;border-bottom:1px dashed var(--cinnabar);margin:0 6px}
+
+/* ============ 转换 ============ */
+.conv-wrap{max-width:1080px;margin:0 auto;padding:44px 5vw 90px}
+.conv-panel{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start}
+.conv-input{padding:28px;background:rgba(255,252,244,.6);border:1px solid var(--line);border-radius:3px}
+.conv-input h3,.conv-out h3{font-size:1.05rem;letter-spacing:2px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.conv-input input{width:100%;padding:14px 16px;font-size:1.05rem;border:1px solid var(--line);
+  border-radius:2px;background:#f4ecd8;font-family:inherit;outline:none}
+.conv-input input:focus{border-color:var(--cinnabar)}
+.quick{margin-top:20px}
+.quick p{font-size:.8rem;color:var(--ink2);margin-bottom:10px}
+.quick .qs{display:flex;flex-wrap:wrap;gap:8px}
+.quick .qs button{padding:6px 14px;border:1px solid var(--line);border-radius:20px;font-size:.9rem;transition:.2s}
+.quick .qs button:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+.pick-glyphs{margin-top:24px}
+.pick-glyphs p{font-size:.8rem;color:var(--ink2);margin-bottom:10px}
+.pick-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:230px;overflow:auto;padding-right:4px}
+.pick-grid button{aspect-ratio:1;border:1px solid var(--line);border-radius:2px;background:#e6dcc4;display:grid;place-items:center;transition:.2s}
+.pick-grid button:hover{border-color:var(--cinnabar);background:#fff8e8}
+.pick-grid img{width:90%;height:90%;object-fit:contain}
+.conv-out{perspective:1000px;min-height:420px}
+.flipcard{position:relative;width:100%;height:420px;transform-style:preserve-3d;transition:transform .8s var(--ease)}
+.flipcard.flipped{transform:rotateY(180deg)}
+.flipface{position:absolute;inset:0;backface-visibility:hidden;background:rgba(255,252,244,.75);
+  border:1px solid var(--line);border-radius:3px;padding:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.flipface.back{transform:rotateY(180deg)}
+.flipface .ph{color:var(--ink2);opacity:.5;font-size:2rem}
+.flipface p{color:var(--ink2);font-size:.92rem;max-width:260px}
+.res-glyph{width:150px;height:150px;object-fit:contain}
+.res-cn{font-size:2rem;font-weight:600;letter-spacing:4px;margin-top:10px}
+.res-py{color:var(--ink2);font-size:.9rem}
+.res-rows{width:100%;margin-top:18px;border-top:1px solid var(--line)}
+.res-rows div{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid var(--line);font-size:.88rem}
+.res-rows span:first-child{color:var(--ink2)}
+.res-actions{display:flex;gap:10px;margin-top:20px}
+.res-actions button{padding:9px 16px;border:1px solid var(--cinnabar);color:var(--cinnabar);border-radius:2px;font-size:.85rem;transition:.25s}
+.res-actions button:hover{background:var(--cinnabar);color:#fff}
+@media(max-width:780px){.conv-panel{grid-template-columns:1fr}.pick-grid{grid-template-columns:repeat(8,1fr)}}
+
+/* ============ 文化 ============ */
+.culture-wrap{max-width:1180px;margin:0 auto;padding:44px 5vw 90px}
+.culture-wrap .lead{font-size:.95rem;color:var(--ink2);max-width:720px;margin-bottom:28px}
+.ctabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.ctabs button{padding:8px 20px;border:1px solid var(--line);border-radius:2px;font-size:.9rem;transition:.25s}
+.ctabs button:hover{border-color:var(--cinnabar)}
+.ctabs button.on{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.cgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.ccard{background:rgba(255,252,244,.6);border:1px solid var(--line);border-radius:3px;overflow:hidden;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease)}
+.ccard:hover{transform:perspective(800px) rotateX(1.5deg) rotateY(1.5deg) translateY(-5px);box-shadow:0 14px 26px var(--shadow)}
+.ccard .cimg{height:230px;overflow:hidden}
+.ccard .cimg img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.ccard:hover .cimg img{transform:scale(1.06)}
+.ccard .cbody{padding:22px 24px}
+.ccard .cat{display:inline-block;font-size:.7rem;color:var(--cinnabar);border:1px solid var(--cinnabar);
+  padding:1px 8px;border-radius:2px;letter-spacing:1px}
+.ccard h3{font-size:1.3rem;margin:12px 0 10px;letter-spacing:2px}
+.ccard .ctext{font-size:.91rem;color:var(--ink2);line-height:1.85}
+.ccard .csrc{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font-size:.75rem;color:var(--ink2)}
+.csrc-link{display:inline-block;margin-left:10px;color:var(--cinnabar);text-decoration:none;border-bottom:1px solid var(--cinnabar);cursor:pointer}
+.ccard .clink{color:var(--cinnabar);font-size:.82rem;margin-top:10px;display:inline-block;cursor:pointer;border-bottom:1px solid var(--cinnabar)}
+@media(max-width:760px){.cgrid{grid-template-columns:1fr}}
+
+/* ============ 画板 ============ */
+.board-wrap{max-width:1240px;margin:0 auto;padding:30px 4vw 70px}
+.board-layout{display:grid;grid-template-columns:170px 1fr;gap:20px}
+.char-pick{padding:14px;border:1px solid var(--line);background:rgba(255,252,244,.6);border-radius:3px;max-height:620px;overflow:auto}
+.char-pick input{width:100%;padding:8px 10px;font-size:.82rem;border:1px solid var(--line);border-radius:2px;
+  background:#f4ecd8;font-family:inherit;margin-bottom:10px;outline:none}
+.char-pick .cp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cp-item{padding:6px 2px;border:1px solid var(--line);border-radius:2px;text-align:center;cursor:pointer;transition:.2s;background:#e9dfc8}
+.cp-item:hover,.cp-item.on{border-color:var(--cinnabar);background:#fff4e4}
+.cp-item img{width:56px;height:56px;object-fit:contain;margin:0 auto}
+.cp-item span{display:block;font-size:.75rem;margin-top:2px}
+.board-main{display:flex;flex-direction:column;gap:12px}
+.tools{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 16px;border:1px solid var(--line);
+  background:rgba(255,252,244,.6);border-radius:3px;font-size:.85rem}
+.tools label{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.ink-dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:.2s}
+.ink-dot.on{border-color:var(--ink);transform:scale(1.15)}
+.tools input[type=range]{width:110px;accent-color:var(--cinnabar)}
+.tools button{padding:7px 14px;border:1px solid var(--line);border-radius:2px;font-size:.82rem;transition:.2s}
+.tools button:hover{border-color:var(--cinnabar);color:var(--cinnabar)}
+.tools button.act{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.canvas-box{position:relative;border:1px solid var(--line);background:#efe6d2;border-radius:3px;overflow:hidden}
+#boardCanvas{display:block;width:100%;height:520px;touch-action:none;cursor:crosshair}
+.board-status{padding:10px 14px;font-size:.85rem;color:var(--ink2);border:1px solid var(--line);
+  background:rgba(255,252,244,.6);border-radius:3px}
+.board-status b{color:var(--cinnabar)}
+@media(max-width:760px){.board-layout{grid-template-columns:1fr}.char-pick{max-height:250px}#boardCanvas{height:440px}}
+
+/* ============ 我的 ============ */
+.me-wrap{max-width:1080px;margin:0 auto;padding:50px 5vw 90px}
+.me-head{display:flex;align-items:center;gap:20px;margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+.me-head .avatar{width:76px;height:76px;border-radius:50%;background:var(--cinnabar);color:#fff;display:grid;place-items:center;font-size:2rem}
+.me-head h2{font-size:1.6rem;letter-spacing:3px}
+.me-head p{color:var(--ink2);font-size:.88rem}
+.me-sec{margin-bottom:44px}
+.me-sec h3{font-size:1.15rem;letter-spacing:2px;margin-bottom:18px;padding-left:12px;border-left:3px solid var(--cinnabar)}
+.fav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.fav-grid .wcard{cursor:default}
+.fav-grid .wcard .gw{height:110px}.fav-grid .gw img{height:90px;width:90px}
+@media(max-width:820px){.fav-grid{grid-template-columns:repeat(3,1fr)}}
+.sentence-tool{padding:24px;background:rgba(255,252,244,.6);border:1px solid var(--line);border-radius:3px}
+.sentence-tool p{color:var(--ink2);font-size:.9rem;margin-bottom:14px}
+#sentencePreview{min-height:120px;border:1px dashed var(--line);background:#f7f0df;padding:20px;margin:16px 0;
+  display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#sentencePreview img{width:56px;height:56px;object-fit:contain}
+.me-empty{color:var(--ink2);font-size:.9rem;padding:20px;border:1px dashed var(--line);text-align:center;border-radius:3px}
+
+/* ============ 详情卷轴 ============ */
+#detail{position:fixed;inset:0;z-index:90;background:rgba(30,26,18,.6);backdrop-filter:blur(4px);
+  display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px}
+#detail.on{display:flex;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.scroll{position:relative;width:min(900px,96vw);margin:auto;flex:0 0 auto;
+  background:linear-gradient(180deg,#e6dcc4,#ddd0b0);
+  box-shadow:0 20px 60px rgba(0,0,0,.4);animation:unroll .7s var(--ease);transform-origin:top}
+@keyframes unroll{from{transform:scaleY(.02);opacity:.4}to{transform:scaleY(1);opacity:1}}
+.scroll-rod{height:16px;background:linear-gradient(180deg,#8a6c42,#5a4429);border-radius:8px;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);position:relative;z-index:2}
+.scroll-rod:after,.scroll-rod:before{content:"";position:absolute;top:-3px;width:14px;height:22px;border-radius:3px;background:#6b5231}
+.scroll-rod:before{left:-8px}.scroll-rod:after{right:-8px}
+.scroll-body{padding:34px 46px 42px}
+.scroll-close{position:absolute;top:-14px;right:-14px;width:38px;height:38px;border-radius:50%;
+  background:var(--cinnabar);color:#fff;font-size:1.3rem;display:grid;place-items:center;z-index:5;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.detail-grid{display:grid;grid-template-columns:280px 1fr;gap:36px}
+.detail-glyph{text-align:center}
+.detail-glyph img{width:240px;height:240px;object-fit:contain;background:transparent;border:none;mix-blend-mode:multiply}
+.seal{display:inline-block;margin-top:12px;padding:5px 12px;color:var(--cinnabar);border:2px solid var(--cinnabar);
+  border-radius:4px;font-size:.8rem;letter-spacing:3px;transform:rotate(-6deg)}
+.detail-cn{font-size:2.4rem;font-weight:600;letter-spacing:6px}
+.detail-py{color:var(--ink2);margin-bottom:16px}
+.quad{width:100%;border-collapse:collapse;margin:10px 0 18px}
+.quad td{padding:9px 6px;border-bottom:1px solid var(--line);font-size:.92rem;vertical-align:top}
+.quad td:first-child{color:var(--ink2);width:100px;white-space:nowrap;font-size:.84rem}
+.speak{color:var(--cinnabar);cursor:pointer;margin-left:6px}
+.detail-block{margin-top:16px}
+.detail-block h4{font-size:.88rem;color:var(--cinnabar);letter-spacing:2px;margin-bottom:6px}
+.detail-block p{font-size:.9rem;color:var(--ink2);line-height:1.85}
+.note-box{padding:12px 16px;background:rgba(168,52,42,.05);border-left:3px solid var(--cinnabar);border-radius:2px}
+.detail-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.related{display:flex;gap:10px;margin-top:10px}
+.related img{width:64px;height:64px;object-fit:contain;background:transparent;border:none;border-radius:2px;cursor:pointer;transition:.2s;mix-blend-mode:multiply}
+.related img:hover{border-color:var(--cinnabar);transform:translateY(-3px)}
+@media(max-width:700px){.detail-grid{grid-template-columns:1fr}.scroll-body{padding:26px 20px}.detail-glyph img{width:180px;height:180px}}
+
+/* ============ 阿丽助手 ============ */
+#ali{position:fixed;z-index:70;bottom:18px;right:18px;width:64px;cursor:pointer;transition:.5s var(--ease);filter:drop-shadow(0 6px 10px rgba(0,0,0,.2))}
+#ali.home{width:132px;bottom:8%;right:4%}
+#ali:hover{transform:scale(1.03)}
+#ali img{width:100%;height:auto;display:block}
+.ali-float{animation:aliFloat 5s ease-in-out infinite}
+@keyframes aliFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#aliPanel{position:fixed;z-index:80;bottom:130px;right:22px;width:330px;max-width:86vw;
+  background:linear-gradient(160deg,#fffaf0,#f4ead4);border:1px solid var(--cinnabar);border-radius:8px;
+  box-shadow:0 12px 40px rgba(0,0,0,.28);display:none;overflow:hidden;animation:popIn .3s var(--ease)}
+#aliPanel.on{display:block}
+@keyframes popIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.ali-top{background:var(--cinnabar);color:#fff;padding:10px 14px;font-size:.9rem;letter-spacing:2px;display:flex;justify-content:space-between;align-items:center}
+.ali-top .dress{font-size:.75rem;cursor:pointer;border:1px solid rgba(255,255,255,.6);padding:2px 8px;border-radius:12px}
+.ali-msg{padding:16px;font-size:.88rem;line-height:1.8;max-height:220px;overflow:auto;color:var(--ink2)}
+.ali-msg .bubble{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px;position:relative}
+.ali-msg .bubble.me{background:#f0e6cf;margin-left:40px}
+.ali-msg .bubble:after{content:"";position:absolute;left:-6px;top:14px;width:10px;height:10px;background:#fff;border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.ali-msg .bubble small{display:block;color:var(--cinnabar);font-size:.7rem;margin-top:6px}
+.ali-input{display:flex;border-top:1px solid var(--line)}
+.ali-input input{flex:1;padding:12px;border:none;background:transparent;font-family:inherit;font-size:.88rem;outline:none}
+.ali-input button{padding:0 18px;background:var(--cinnabar);color:#fff;font-size:.85rem}
+.dress-panel{display:none;padding:14px;border-top:1px solid var(--line)}
+.dress-panel.on{display:block}
+.dress-panel h5{font-size:.82rem;margin-bottom:10px;color:var(--ink2)}
+.dress-panel .opts{display:flex;gap:8px}
+.dress-panel .opts button{flex:1;padding:8px 4px;border:1px solid var(--line);border-radius:3px;font-size:.75rem}
+.dress-panel .opts button.on{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+.dress-panel .opts button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:720px){#ali{width:56px;right:10px;bottom:10px}#ali.home{width:96px}.ali-panel{bottom:100px}}
+
+.footer{padding:34px 5vw;text-align:center;border-top:1px solid var(--line);font-size:.8rem;color:var(--ink2);letter-spacing:1px}
+.footer .seal-inline{color:var(--cinnabar);font-weight:600}
+
+/* ===== 数据驱动版补充样式（复用主设计系统，补齐交互差异） ===== */
+
+/* PRD 1.3：首屏轮播壁画为底，不叠加米色蒙布；标题浅色+深色阴影保证暗背景可读 */
+#home .hero-veil{background:linear-gradient(rgba(20,16,10,.12),rgba(20,16,10,.28)) !important}
+#home .hero h1{color:#fff6e2 !important;text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 26px rgba(0,0,0,.6) !important}
+#home .hero .sub{color:#fff2dc !important;text-shadow:0 2px 8px rgba(0,0,0,.9) !important}
+#home .hero .sub b{color:#ffb9a8 !important}
+#home .hero-cta .btn{border-color:#fff2dc;color:#fff2dc;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#home .hero-cta .btn:hover{background:#fff2dc;color:var(--ink)}
+#home .explore-label{color:#fff2dc !important;text-shadow:0 1px 6px rgba(0,0,0,.9) !important}
+
+/* 轮播容器状态盒占位 */
+.carousel .state-box{position:absolute;inset:0;z-index:1;display:grid;place-items:center}
+.state-hint{color:#f0e6cf;font-size:.9rem;letter-spacing:2px;padding:20px}
+[data-state="error"] .state-hint{color:#ffd9d4}
+.dict-body .state-box:empty,.grid .state-box:empty,#cgrid .state-box:empty,#convOut .state-box:empty,#favGrid .state-box:empty,#detailBody .state-box:empty,#articleBody .state-box:empty{display:none}
+.state-box:not(:empty){min-height:60px}
+
+/* 词条详情 / 文化详情 覆盖层：复用卷轴样式 */
+/* 详情覆盖层：全屏蒙版 + 实色羊皮纸卷轴（左右底色统一） */
+#detailPanel,#articlePanel{
+  position:fixed;inset:0;z-index:90;
+  background:rgba(28,24,16,.62);backdrop-filter:blur(4px);
+  display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px}
+#detailPanel.show,#articlePanel.show{display:flex;animation:fadeIn .3s}
+#articleBody h2{font-size:1.8rem;letter-spacing:3px;margin-bottom:10px}
+#articleBody .cat{display:inline-block;font-size:.72rem;color:var(--cinnabar);border:1px solid var(--cinnabar);padding:2px 8px;border-radius:2px}
+
+/* detail-block 内文字（本版用纯文本，主CSS定义的是 h4/p） */
+.detail-block b{color:var(--cinnabar);font-size:.88rem;letter-spacing:2px}
+
+/* 导航高亮：本版用 .on */
+.navlinks a.on{color:var(--cinnabar);border-bottom:2px solid var(--cinnabar)}
+
+/* 助手消息气泡：本版直接 .ali-msg.user/.assistant */
+.ali-msgs{padding:8px}
+.ali-msg{margin:0;padding:0}
+.ali-msg .bubble{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:.88rem;line-height:1.75;max-width:88%}
+.ali-msg.user{text-align:right}
+.ali-msg.user .bubble{background:#f0e6cf;margin-left:auto;display:inline-block;text-align:left}
+.ali-msg.assistant .bubble small{display:block;color:var(--cinnabar);font-size:.72rem;margin-top:6px}
+
+/* 助手面板显示：本版用 .show */
+#aliPanel.show{display:block}
+
+/* 换装按钮：本版放在助手浮标下方独立按钮 */
+#ali .dress{position:absolute;top:-2px;right:-2px;background:var(--cinnabar);color:#fff;font-size:.62rem;
+  padding:2px 6px;border-radius:10px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#ali{position:fixed}
+#ali img{pointer-events:auto}
+
+/* 转换器 grid：翻转卡片 */
+.conv-out .flipcard{width:100%;max-width:320px;height:240px;margin:0 auto 16px}
+.flipface{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:4px;
+  background:#efe6d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
+.flipface img{width:120px;height:120px;object-fit:contain}
+.flipface.back{transform:rotateY(180deg);background:#e4dccb;line-height:1.7}
+.conv-out{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-content:start}
+
+/* 画板参考格 checkbox 及范字缩略 */
+.pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:200px;overflow:auto}
+.pick-grid img{border:1px solid var(--line);border-radius:3px;background:#efe6d2}
+.tools label{display:block;font-size:.82rem;color:var(--ink2);margin:8px 0}
+.tools input[type=range]{width:100%}
+
+/* 画板：搜索框 + 带汉字的范字卡片 */
+.board-layout{grid-template-columns:230px 1fr}
+.board-search{width:100%;padding:8px 10px;font-size:.84rem;border:1px solid var(--line);border-radius:3px;
+  background:#f4ecd8;font-family:inherit;color:var(--ink);outline:none;margin:4px 0 12px}
+.board-search:focus{border-color:var(--cinnabar)}
+.board-fan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:300px;overflow:auto;padding-right:2px}
+.fan-card{padding:6px 4px;border:1px solid var(--line);border-radius:3px;text-align:center;cursor:pointer;
+  background:#e9dfc8;transition:.18s}
+.fan-card:hover{border-color:var(--cinnabar);background:#fff4e4}
+.fan-card.on{border-color:var(--cinnabar);background:#fff4e4;box-shadow:0 0 0 1px var(--cinnabar)}
+.fan-card img{width:100%;height:52px;object-fit:contain;display:block}
+.fan-card .fc-cn{display:block;font-size:.84rem;font-weight:600;color:var(--ink);margin-top:2px;line-height:1.2}
+.fan-card .fc-na{display:block;font-size:.68rem;color:var(--ink2);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-empty{grid-column:1/-1;font-size:.8rem;color:var(--ink2);text-align:center;padding:16px 4px}
+@media(max-width:760px){.board-layout{grid-template-columns:1fr}.board-fan-grid{max-height:220px}}
+
+/* 分页 */
+.pager .btn{margin:0 2px}
+
+/* OME 取字成句竖排小项 */
+#sentencePreview .pick-glyphs img{width:52px}
+#sentencePreview span{font-size:.75rem;color:var(--ink2)}
+#sentencePreview a{color:var(--cinnabar);cursor:pointer;font-size:.9rem}
+
+/* ===== 本版新增：多色笔墨 / 三套换装 / 点空白收起 ===== */
+.ink-swatches{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.ink-swatches .ink-dot{width:26px;height:26px;border-radius:50%;border:2px solid rgba(60,50,35,.32);cursor:pointer;transition:.18s;padding:0}
+.ink-swatches .ink-dot:hover{transform:scale(1.14)}
+.ink-swatches .ink-dot.on{border-color:var(--cinnabar);box-shadow:0 0 0 2px rgba(168,52,42,.28);transform:scale(1.14)}
+#dressPanel,#dressPanel.show{}
+#dressPanel{display:none;position:fixed;z-index:85;bottom:98px;right:18px;width:300px;max-width:88vw;
+  background:linear-gradient(160deg,#fffaf0,#f4ead4);border:1px solid var(--cinnabar);border-radius:10px;
+  box-shadow:0 12px 36px rgba(0,0,0,.3);padding:14px}
+#dressPanel.show{display:block;animation:popIn .28s var(--ease)}
+.dress-head{display:flex;justify-content:space-between;align-items:center;color:var(--cinnabar);font-size:.9rem;letter-spacing:1px;margin-bottom:12px}
+.dress-head button{font-size:1.15rem;color:var(--ink2);line-height:1}
+.dress-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dress-opt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.6);transition:.2s}
+.dress-opt:hover{border-color:var(--cinnabar);transform:translateY(-2px)}
+.dress-opt.on{border:2px solid var(--cinnabar);background:#fff4e4;box-shadow:0 3px 12px rgba(168,52,42,.18)}
+.dress-opt img{width:100%;height:98px;object-fit:contain;object-position:bottom}
+.dress-opt span{font-size:.74rem;color:var(--ink2)}
+.dress-opt.on span{color:var(--cinnabar);font-weight:600}
+@media(max-width:720px){#dressPanel{right:10px;bottom:82px}.dress-opt img{height:76px}}
+
+
+/* 通用淡入动画 */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+</style>
+<script>
+/* ===== 离线数据层：把 __DATA__ 模拟成后端 API ===== */
+const __DATA__ = {"words":[{"id":"DB-001","g":1,"cn":"互踢","py":"hù tī","na":"cici","ipa":"","en":"kick each other","cat":"动作","note":"画二人相对举足相踢之形，表互相踢打。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"cici","glyph":"assets/w_DB-001.jpg","strokes":2},{"id":"DB-002","g":2,"cn":"阳光","py":"yángguāng","na":"捏们吧/捏们可","ipa":"","en":"sunlight","cat":"自然","note":"画太阳及其光芒之形，日轮居中，光线四布。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"捏们吧/捏们可","glyph":"assets/w_DB-002.jpg","strokes":2},{"id":"DB-003","g":3,"cn":"鸟/飞","py":"niǎo / fēi","na":"雾喜/比","ipa":"","en":"bird / fly","cat":"动物","note":"画鸟展翅之形，兼表鸟与飞翔之义。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"雾喜/比","glyph":"assets/w_DB-003.jpg","strokes":3},{"id":"DB-004","g":4,"cn":"脚","py":"jiǎo","na":"柯","ipa":"","en":"foot","cat":"人物","note":"画人足之形，有趾有跟，表足。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"柯","glyph":"assets/w_DB-004.jpg","strokes":1},{"id":"DB-005","g":5,"cn":"鸡","py":"jī","na":"矮","ipa":"","en":"rooster","cat":"动物","note":"画鸡之形，有冠有尾，表家禽。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"矮","glyph":"assets/w_DB-005.jpg","strokes":1},{"id":"DB-006","g":6,"cn":"打猎","py":"dǎliè","na":"可克","ipa":"","en":"hunt","cat":"动作","note":"画人持弓矢逐兽之形，表狩猎。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"可克","glyph":"assets/w_DB-006.jpg","strokes":2},{"id":"DB-007","g":7,"cn":"看","py":"kàn","na":"吕","ipa":"","en":"look","cat":"动作","note":"画目上置手远望之形，表观看。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"吕","glyph":"assets/w_DB-007.jpg","strokes":1},{"id":"DB-008","g":8,"cn":"饭","py":"fàn","na":"哈","ipa":"","en":"meal","cat":"饮食","note":"画器中盛食之形，表饭菜。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"哈","glyph":"assets/w_DB-008.jpg","strokes":1},{"id":"DB-009","g":9,"cn":"树","py":"shù","na":"梓","ipa":"","en":"tree","cat":"植物","note":"画树木之形，上有枝叶下有根。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"梓","glyph":"assets/w_DB-009.jpg","strokes":1},{"id":"DB-010","g":10,"cn":"打","py":"dǎ","na":"矮","ipa":"","en":"hit","cat":"动作","note":"画人以手持棒击物之形，表击打。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"矮","glyph":"assets/w_DB-010.jpg","strokes":1},{"id":"DB-011","g":11,"cn":"颤抖","py":"chàn dǒu","na":"拗","ipa":"","en":"tremble","cat":"动作","note":"画人身体抖动之状，表颤抖。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"拗","glyph":"assets/w_DB-011.jpg","strokes":2},{"id":"DB-012","g":12,"cn":"晒太阳","py":"shài tài yáng","na":"把见","ipa":"","en":"sunbathe","cat":"动作","note":"画人于日光之下曝晒之形。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"把见","glyph":"assets/w_DB-012.jpg","strokes":3},{"id":"DB-013","g":13,"cn":"将军","py":"jiāngjūn","na":"胆","ipa":"","en":"general","cat":"人物","note":"画人戴盔执杖之形，表统兵之将。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"胆","glyph":"assets/w_DB-013.jpg","strokes":2},{"id":"DB-014","g":14,"cn":"手","py":"shǒu","na":"老","ipa":"","en":"hand","cat":"人物","note":"画人手五指张开之形，表手。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"老","glyph":"assets/w_DB-014.jpg","strokes":1},{"id":"DB-015","g":15,"cn":"猴","py":"hóu","na":"奥宇","ipa":"","en":"monkey","cat":"动物","note":"画猴之形，长尾弯曲，形态似人。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"奥宇","glyph":"assets/w_DB-015.jpg","strokes":1},{"id":"DB-016","g":16,"cn":"放牧","py":"fàngmù","na":"勒","ipa":"","en":"herd","cat":"动作","note":"画人驱赶牲畜于野之形，表放牧。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"勒","glyph":"assets/w_DB-016.jpg","strokes":2},{"id":"DB-017","g":17,"cn":"眼","py":"yǎn","na":"谬","ipa":"","en":"eye","cat":"人物","note":"画目之形，表眼睛。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"谬","glyph":"assets/w_DB-017.jpg","strokes":1},{"id":"DB-018","g":18,"cn":"煮","py":"zhǔ","na":"就","ipa":"","en":"boil","cat":"动作","note":"画釜下燃火、上冒泡之形，表烹煮。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"就","glyph":"assets/w_DB-018.jpg","strokes":1},{"id":"DB-019","g":19,"cn":"生产","py":"shēngchǎn","na":"几吼","ipa":"","en":"give birth","cat":"动作","note":"画妇人产子之形，表生育。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"几吼","glyph":"assets/w_DB-019.jpg","strokes":2},{"id":"DB-020","g":20,"cn":"打","py":"dǎ","na":"腊","ipa":"","en":"hit","cat":"动作","note":"画人以手持棒击物之形，表击打。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"腊","glyph":"assets/w_DB-020.jpg","strokes":1},{"id":"DB-021","g":21,"cn":"我","py":"wǒ","na":"额","ipa":"","en":"I / me","cat":"人物","note":"画人自指之形，表第一人称“我”。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"额","glyph":"assets/w_DB-021.jpg","strokes":1},{"id":"DB-022","g":22,"cn":"月亮","py":"yuèliàng","na":"磊/嘿们","ipa":"","en":"moon","cat":"自然","note":"画弯月之形，月有圆缺，以弯钩状表之。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"磊/嘿们","glyph":"assets/w_DB-022.jpg","strokes":2},{"id":"DB-023","g":23,"cn":"靠","py":"kào","na":"妥","ipa":"","en":"lean on","cat":"动作","note":"画人倚靠物体之形，身体倾斜有所依托。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"妥","glyph":"assets/w_DB-023.jpg","strokes":1},{"id":"DB-024","g":24,"cn":"冬天","py":"dōngtiān","na":"么ci","ipa":"","en":"winter","cat":"时间","note":"画寒冷结冰、万物闭藏之形，表冬季。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"么ci","glyph":"assets/w_DB-024.jpg","strokes":2},{"id":"DB-025","g":25,"cn":"羊","py":"yáng","na":"与","ipa":"","en":"sheep","cat":"动物","note":"画羊之形，头角弯曲下垂，表羊。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"与","glyph":"assets/w_DB-025.jpg","strokes":1},{"id":"DB-026","g":26,"cn":"犁地","py":"lídì","na":"犁","ipa":"","en":"plough","cat":"动作","note":"画牛拉犁翻土之形，表耕作。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"犁","glyph":"assets/w_DB-026.jpg","strokes":2},{"id":"DB-027","g":27,"cn":"叶","py":"yè","na":"piu","ipa":"","en":"leaf","cat":"植物","note":"画枝叶之形，表树叶。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"piu","glyph":"assets/w_DB-027.jpg","strokes":1},{"id":"DB-028","g":28,"cn":"漏勺","py":"lòu sháo","na":"耳丝","ipa":"","en":"strainer","cat":"器物","note":"画有孔之勺形，表滤物之漏勺。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"耳丝","glyph":"assets/w_DB-028.jpg","strokes":2},{"id":"DB-029","g":29,"cn":"孕","py":"yùn","na":"部","ipa":"","en":"pregnant","cat":"人物","note":"画妇人有身之形，腹部隆起，表怀孕。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"部","glyph":"assets/w_DB-029.jpg","strokes":1},{"id":"DB-030","g":30,"cn":"跳","py":"tiào","na":"磋","ipa":"","en":"jump","cat":"动作","note":"画人屈身跃起之形，表跳跃。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"磋","glyph":"assets/w_DB-030.jpg","strokes":1},{"id":"DB-031","g":31,"cn":"推","py":"tuī","na":"mu","ipa":"","en":"push","cat":"动作","note":"画人以手推物之形，前倾的身姿与伸出的手臂显出用力推拒之意。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"mu","glyph":"assets/w_DB-031.jpg","strokes":1},{"id":"DB-032","g":32,"cn":"太阳","py":"tàiyáng","na":"彬/捏们","ipa":"","en":"sun","cat":"自然","note":"画圆日中有一点之形，取太阳之圆轮，中点为光核。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"彬/捏们","glyph":"assets/w_DB-032.jpg","strokes":2},{"id":"DB-033","g":33,"cn":"写","py":"xiě","na":"bir","ipa":"","en":"write","cat":"动作","note":"画手持笔在纸上书写之形，表书写记录。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"bir","glyph":"assets/w_DB-033.jpg","strokes":1},{"id":"DB-034","g":34,"cn":"秋天","py":"qiūtiān","na":"么赐","ipa":"","en":"autumn","cat":"时间","note":"画草木黄落之形，表秋季。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"么赐","glyph":"assets/w_DB-034.jpg","strokes":2},{"id":"DB-035","g":35,"cn":"马","py":"mǎ","na":"rua","ipa":"","en":"horse","cat":"动物","note":"画马之形，有鬃有尾，四足腾跃。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"rua","glyph":"assets/w_DB-035.jpg","strokes":1},{"id":"DB-036","g":36,"cn":"织","py":"zhī","na":"打","ipa":"","en":"weave","cat":"动作","note":"画织机经纬交错之形，表纺织。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"打","glyph":"assets/w_DB-036.jpg","strokes":1},{"id":"DB-037","g":37,"cn":"礼物","py":"lǐ wù","na":"琶吧","ipa":"","en":"gift","cat":"器物","note":"画人捧物相赠之形，表礼物。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"琶吧","glyph":"assets/w_DB-037.jpg","strokes":2},{"id":"DB-038","g":38,"cn":"勺","py":"sháo","na":"调羹","ipa":"","en":"spoon","cat":"器物","note":"画长柄勺之形，表舀取之器。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"调羹","glyph":"assets/w_DB-038.jpg","strokes":1},{"id":"DB-039","g":39,"cn":"家","py":"jiā","na":"一哒","ipa":"","en":"home","cat":"器物","note":"画屋内饲豕之形，上有屋顶，表家宅。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"一哒","glyph":"assets/w_DB-039.jpg","strokes":1},{"id":"DB-040","g":40,"cn":"坐","py":"zuò","na":"籽","ipa":"","en":"sit","cat":"动作","note":"画人屈膝坐地之形，表坐。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"籽","glyph":"assets/w_DB-040.jpg","strokes":1},{"id":"DB-041","g":41,"cn":"跪","py":"guì","na":"赐","ipa":"","en":"kneel","cat":"动作","note":"画人屈膝下跪之形，表跪拜。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"赐","glyph":"assets/w_DB-041.jpg","strokes":1},{"id":"DB-042","g":42,"cn":"万","py":"wàn","na":"么","ipa":"","en":"ten thousand","cat":"数字","note":"画数量极多之形，借用音近字表数之极。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"么","glyph":"assets/w_DB-042.jpg","strokes":1},{"id":"DB-043","g":43,"cn":"穿","py":"chuān","na":"母","ipa":"","en":"wear","cat":"动作","note":"画人着衣之形，表穿、戴。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"母","glyph":"assets/w_DB-043.jpg","strokes":1},{"id":"DB-044","g":44,"cn":"夏天","py":"xiàtiān","na":"么容","ipa":"","en":"summer","cat":"时间","note":"画暑热草木繁茂之形，表夏季。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"么容","glyph":"assets/w_DB-044.jpg","strokes":2},{"id":"DB-045","g":45,"cn":"蛇","py":"shé","na":"ri","ipa":"","en":"snake","cat":"动物","note":"画蛇之形，身躯蜿蜒曲折，表蛇。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"ri","glyph":"assets/w_DB-045.jpg","strokes":1},{"id":"DB-046","g":46,"cn":"走路","py":"zǒulù","na":"鋁金","ipa":"","en":"walk","cat":"动作","note":"画人迈步前行之形，两足一前一后。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"鋁金","glyph":"assets/w_DB-046.jpg","strokes":2},{"id":"DB-047","g":47,"cn":"脸","py":"liǎn","na":"琶/孤","ipa":"","en":"face","cat":"人物","note":"画人面部之形，表脸面。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"琶/孤","glyph":"assets/w_DB-047.jpg","strokes":1},{"id":"DB-048","g":48,"cn":"锅","py":"guō","na":"卜","ipa":"","en":"pot","cat":"器物","note":"画釜锅之形，下有支脚，上可烹煮。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"卜","glyph":"assets/w_DB-048.jpg","strokes":1},{"id":"DB-049","g":49,"cn":"房子","py":"fángzi","na":"几","ipa":"","en":"house","cat":"器物","note":"画木楞房之形，有屋顶墙体，表居所。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"几","glyph":"assets/w_DB-049.jpg","strokes":2},{"id":"DB-050","g":50,"cn":"饱","py":"bǎo","na":"歌","ipa":"","en":"full / satiated","cat":"饮食","note":"画人鼓腹之形，表吃饱。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"歌","glyph":"assets/w_DB-050.jpg","strokes":1},{"id":"DB-051","g":51,"cn":"拉","py":"lā","na":"逮","ipa":"","en":"pull","cat":"动作","note":"画两手相牵或牵引之形，表牵引、拉拽的动作。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"逮","glyph":"assets/w_DB-051.jpg","strokes":1},{"id":"DB-052","g":52,"cn":"千","py":"qiān","na":"的","ipa":"","en":"thousand","cat":"数字","note":"画一千之数，以符号记数，表千。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"的","glyph":"assets/w_DB-052.jpg","strokes":1},{"id":"DB-053","g":53,"cn":"裙子","py":"qún zi","na":"ter","ipa":"","en":"skirt","cat":"器物","note":"画下身着裙之形，表裙子。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"ter","glyph":"assets/w_DB-053.jpg","strokes":2},{"id":"DB-054","g":54,"cn":"春天","py":"chūntiān","na":"么扭","ipa":"","en":"spring","cat":"时间","note":"画草木萌发、花开之形，表春季。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"么扭","glyph":"assets/w_DB-054.jpg","strokes":2},{"id":"DB-055","g":55,"cn":"龙","py":"lóng","na":"龙","ipa":"","en":"dragon","cat":"动物","note":"画龙之形，长身有角，能兴云雨。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"龙","glyph":"assets/w_DB-055.jpg","strokes":1},{"id":"DB-056","g":56,"cn":"路","py":"lù","na":"鋁","ipa":"","en":"road","cat":"地理","note":"画足印相连或阡陌交错之形，表道路。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"鋁","glyph":"assets/w_DB-056.jpg","strokes":1},{"id":"DB-057","g":57,"cn":"花","py":"huā","na":"吧","ipa":"","en":"flower","cat":"植物","note":"画花朵绽放之形，有花瓣与枝叶。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"吧","glyph":"assets/w_DB-057.jpg","strokes":1},{"id":"DB-058","g":58,"cn":"筷子","py":"kuài zi","na":"洱食","ipa":"","en":"chopsticks","cat":"器物","note":"画双箸之形，表筷子。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"洱食","glyph":"assets/w_DB-058.jpg","strokes":2},{"id":"DB-059","g":59,"cn":"送","py":"sòng","na":"布","ipa":"","en":"send","cat":"动作","note":"画人捧物相赠之形，表赠送。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"布","glyph":"assets/w_DB-059.jpg","strokes":1},{"id":"DB-060","g":60,"cn":"吃","py":"chī","na":"资","ipa":"","en":"eat","cat":"动作","note":"画人张口就食之形，表进食。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"资","glyph":"assets/w_DB-060.jpg","strokes":1},{"id":"DB-061","g":61,"cn":"床","py":"chuáng","na":"抓","ipa":"","en":"bed","cat":"器物","note":"画木榻之形，下有支脚，上可卧人，是居处的家具。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"抓","glyph":"assets/w_DB-061.jpg","strokes":1},{"id":"DB-062","g":62,"cn":"百","py":"bǎi","na":"新","ipa":"","en":"hundred","cat":"数字","note":"以特定符号表数词“百”。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"新","glyph":"assets/w_DB-062.jpg","strokes":1},{"id":"DB-063","g":63,"cn":"衣服","py":"yīfu","na":"ji/巴老","ipa":"","en":"clothes","cat":"器物","note":"画上衣下裳之形，表衣着。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"ji/巴老","glyph":"assets/w_DB-063.jpg","strokes":2},{"id":"DB-064","g":64,"cn":"地","py":"dì","na":"du","ipa":"","en":"earth / ground","cat":"地理","note":"画地面之形，表大地。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"du","glyph":"assets/w_DB-064.jpg","strokes":1},{"id":"DB-065","g":65,"cn":"兔","py":"tù","na":"脱嘞","ipa":"","en":"rabbit","cat":"动物","note":"画兔之形，长耳短尾，善跳跃。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"脱嘞","glyph":"assets/w_DB-065.jpg","strokes":1},{"id":"DB-066","g":66,"cn":"立","py":"lì","na":"旭","ipa":"","en":"stand","cat":"动作","note":"画人正面直立于地之形，表站立。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"旭","glyph":"assets/w_DB-066.jpg","strokes":1},{"id":"DB-067","g":67,"cn":"草","py":"cǎo","na":"丝/惹","ipa":"","en":"grass","cat":"植物","note":"画草木丛生之形，细叶向上。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"丝/惹","glyph":"assets/w_DB-067.jpg","strokes":1},{"id":"DB-068","g":68,"cn":"碗","py":"wǎn","na":"跨","ipa":"","en":"bowl","cat":"器物","note":"画圆碗之形，敞口深腹，表食器。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"跨","glyph":"assets/w_DB-068.jpg","strokes":1},{"id":"DB-069","g":69,"cn":"背","py":"bèi","na":"谷","ipa":"","en":"carry","cat":"动作","note":"画人负物于背之形，表背负。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"谷","glyph":"assets/w_DB-069.jpg","strokes":1},{"id":"DB-070","g":70,"cn":"饿","py":"è","na":"乳","ipa":"","en":"hungry","cat":"饮食","note":"画人腹空疲弱之形，表饥饿。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"乳","glyph":"assets/w_DB-070.jpg","strokes":1},{"id":"DB-071","g":71,"cn":"亮","py":"liàng","na":"bu","ipa":"","en":"bright","cat":"自然","note":"画日月发光之形，光芒四射，表明亮、 illumination。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"bu","glyph":"assets/w_DB-071.jpg","strokes":1},{"id":"DB-072","g":72,"cn":"鱼","py":"yú","na":"捏","ipa":"","en":"fish","cat":"动物","note":"画鱼之形，有头、身、鳍与尾，是水中之物的写照。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"捏","glyph":"assets/w_DB-072.jpg","strokes":1},{"id":"DB-073","g":73,"cn":"裤子","py":"kùzi","na":"Len","ipa":"","en":"trousers","cat":"器物","note":"画下身着裤之形，两裤管分明。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"Len","glyph":"assets/w_DB-073.jpg","strokes":2},{"id":"DB-074","g":74,"cn":"天","py":"tiān","na":"么","ipa":"","en":"sky","cat":"自然","note":"画人首顶上之空，或画穹顶之形，表天。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"么","glyph":"assets/w_DB-074.jpg","strokes":1},{"id":"DB-075","g":75,"cn":"虎","py":"hǔ","na":"捞","ipa":"","en":"tiger","cat":"动物","note":"画虎之形，身有斑纹，巨口利齿。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"捞","glyph":"assets/w_DB-075.jpg","strokes":1},{"id":"DB-076","g":76,"cn":"瞎","py":"xiā","na":"锅","ipa":"","en":"blind","cat":"人物","note":"画人目无瞳之形，表失明。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"锅","glyph":"assets/w_DB-076.jpg","strokes":1},{"id":"DB-077","g":77,"cn":"茶","py":"chá","na":"愣","ipa":"","en":"tea","cat":"饮食","note":"画人饮热汤之形，引申为茶。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"愣","glyph":"assets/w_DB-077.jpg","strokes":1},{"id":"DB-078","g":78,"cn":"杯","py":"bēi","na":"肩","ipa":"","en":"cup","cat":"器物","note":"画器皿之形，表杯盏。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"肩","glyph":"assets/w_DB-078.jpg","strokes":1},{"id":"DB-079","g":79,"cn":"爬","py":"pá","na":"补","ipa":"","en":"climb","cat":"动作","note":"画人四肢着地前行之形，表攀爬。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"补","glyph":"assets/w_DB-079.jpg","strokes":1},{"id":"DB-080","g":80,"cn":"爱","py":"ài","na":"果","ipa":"","en":"love","cat":"动作","note":"画二人相亲之形，表喜爱。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"果","glyph":"assets/w_DB-080.jpg","strokes":1},{"id":"DB-081","g":81,"cn":"晚上","py":"wǎnshàng","na":"hu/hao","ipa":"","en":"evening","cat":"时间","note":"画月出东山、天色转暗之形，表夜晚。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"hu/hao","glyph":"assets/w_DB-081.jpg","strokes":2},{"id":"DB-082","g":82,"cn":"鬼","py":"guǐ","na":"此","ipa":"","en":"ghost","cat":"人物","note":"画人首而异形之状，表鬼魅、亡灵。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"此","glyph":"assets/w_DB-082.jpg","strokes":1},{"id":"DB-083","g":83,"cn":"脚掌","py":"jiǎozhǎng","na":"崩","ipa":"","en":"sole","cat":"人物","note":"画足掌之形，趾掌分明，表脚。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"崩","glyph":"assets/w_DB-083.jpg","strokes":2},{"id":"DB-084","g":84,"cn":"猪","py":"zhū","na":"补","ipa":"","en":"pig","cat":"动物","note":"画豕之形，肥身短足，表猪。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"补","glyph":"assets/w_DB-084.jpg","strokes":1},{"id":"DB-085","g":85,"cn":"牛","py":"niú","na":"额","ipa":"","en":"cow","cat":"动物","note":"画牛之形，头有双角，表牛。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"额","glyph":"assets/w_DB-085.jpg","strokes":1},{"id":"DB-086","g":86,"cn":"哭","py":"kū","na":"嗯","ipa":"","en":"cry","cat":"动作","note":"画人张口流泪之形，表哭泣。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"嗯","glyph":"assets/w_DB-086.jpg","strokes":1},{"id":"DB-087","g":87,"cn":"喝","py":"hē","na":"特","ipa":"","en":"drink","cat":"动作","note":"画人俯首就器饮水之形，表饮。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"特","glyph":"assets/w_DB-087.jpg","strokes":1},{"id":"DB-088","g":88,"cn":"砍","py":"kǎn","na":"立","ipa":"","en":"chop","cat":"动作","note":"画人持斧劈物之形，表砍伐。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"立","glyph":"assets/w_DB-088.jpg","strokes":1},{"id":"DB-089","g":89,"cn":"交流","py":"jiāo liú","na":"紫国","ipa":"","en":"communicate","cat":"动作","note":"画人开口相对之形，表交谈交流。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"紫国","glyph":"assets/w_DB-089.jpg","strokes":2},{"id":"DB-090","g":90,"cn":"人","py":"rén","na":"溪","ipa":"","en":"person","cat":"人物","note":"画人侧立之形，表人类。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"溪","glyph":"assets/w_DB-090.jpg","strokes":1},{"id":"DB-091","g":91,"cn":"月光","py":"yuèguāng","na":"磊称","ipa":"","en":"moonlight","cat":"自然","note":"画弯月与其清辉之形，月牙弯弯，光洒大地。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"磊称","glyph":"assets/w_DB-091.jpg","strokes":2},{"id":"DB-092","g":92,"cn":"士兵","py":"shìbīng","na":"母","ipa":"","en":"soldier","cat":"人物","note":"画人持戈矛之形，表士卒、武士。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"母","glyph":"assets/w_DB-092.jpg","strokes":2},{"id":"DB-093","g":93,"cn":"鞋","py":"xié","na":"rao","ipa":"","en":"shoe","cat":"器物","note":"画足着履之形，表鞋履。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"rao","glyph":"assets/w_DB-093.jpg","strokes":1},{"id":"DB-094","g":94,"cn":"狗","py":"gǒu","na":"可","ipa":"","en":"dog","cat":"动物","note":"画犬之形，耳竖尾卷，是家养之兽。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"可","glyph":"assets/w_DB-094.jpg","strokes":1},{"id":"DB-095","g":95,"cn":"鼠","py":"shǔ","na":"付","ipa":"","en":"mouse","cat":"动物","note":"画鼠之形，尖嘴长尾，表鼠。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"付","glyph":"assets/w_DB-095.jpg","strokes":1},{"id":"DB-096","g":96,"cn":"见","py":"jiàn","na":"躲","ipa":"","en":"see","cat":"动作","note":"画人张目注视之形，表看见。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"躲","glyph":"assets/w_DB-096.jpg","strokes":1},{"id":"DB-097","g":97,"cn":"客人","py":"kèrén","na":"呗","ipa":"","en":"guest","cat":"人物","note":"画外人登门之形，表宾客。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"呗","glyph":"assets/w_DB-097.jpg","strokes":2},{"id":"DB-098","g":98,"cn":"林","py":"lín","na":"哔","ipa":"","en":"forest","cat":"植物","note":"画双木并立之形，表树林。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"哔","glyph":"assets/w_DB-098.jpg","strokes":1},{"id":"DB-099","g":99,"cn":"唱","py":"chàng","na":"兹","ipa":"","en":"sing","cat":"动作","note":"画人张口出声之形，表歌唱。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"兹","glyph":"assets/w_DB-099.jpg","strokes":1},{"id":"DB-100","g":100,"cn":"女人","py":"nǚrén","na":"密","ipa":"","en":"woman","cat":"人物","note":"画女子之形，长发垂身，表女性。","src":"李霖灿《纳西族象形标音文字字典》，云南民族出版社，2001","status":"待审","culture":"","homophone":"密","glyph":"assets/w_DB-100.jpg","strokes":2}],"categories":[{"name":"自然","sort":0,"note":"义类筛选"},{"name":"动物","sort":1,"note":"义类筛选"},{"name":"人物","sort":2,"note":"义类筛选"},{"name":"器物","sort":3,"note":"义类筛选"},{"name":"动作","sort":4,"note":"义类筛选"},{"name":"植物","sort":5,"note":"义类筛选"},{"name":"饮食","sort":6,"note":"义类筛选"},{"name":"地理","sort":7,"note":"义类筛选"},{"name":"时间","sort":8,"note":"义类筛选"},{"name":"数字","sort":9,"note":"义类筛选"}],"articles":[{"id":"CT-01","cat":"文字源流","title":"木石上的记痕","img":"assets/a_CT-01.jpg","body":"东巴文纳西语称“斯究鲁究”，“斯”为木、“鲁”为石、“究”为痕迹，意为木石上的记痕。它是一种仍在使用的古老象形文字，见山是山，见水是水，人物、斑鸠、弓箭、纺机皆仰仗对实物的描摹。对于抽象概念，则靠字符间的位置关系表达——画在篱笆上的斑鸠表示“斑鸠飞来”，指向斑鸠的弓箭表示“瞄准斑鸠”。","source":"云南民族文化音像出版社","link":"http://ynmzyx.cn/zh-hans/content/502","rel":"CT-01","sort":0,"status":"已审定"},{"id":"CT-02","cat":"文字源流","title":"从图画到标音","img":"assets/a_CT-02.jpg","body":"东巴文单字约一千四百余个，加上标音的格巴文共两千余个。早期字形以图画表意，一笔一画皆取自天地万物；后来为记录经文诵读，逐渐衍生出表音的格巴文。用这套文字书写的东巴古籍现存三万多册，2003年8月被联合国教科文组织列入世界记忆遗产名录。","source":"丽江纳西文化旅游网","link":"http://www.lijiang.com?cultural-heritage/132.html","rel":"","sort":1,"status":"已审定"},{"id":"CT-03","cat":"古籍文献","title":"写在东巴纸上的经卷","img":"assets/a_CT-03.jpg","body":"东巴经是纳西族东巴教祭司诵念的经典，内容涵盖天文、民俗、宗教、医药等。经文用图画象形文字书写，竹笔蘸墨，抄在厚实的东巴纸上。一页经文往往寥寥数字，老东巴却能凭此唤起熟记于心的整段经文。传世的几万册经书分散于世界各地，写作年代从几十年到上千年不等。","source":"东巴文化网","link":"http://dongba.lijiang.com/?Dongba-Art/79.html","rel":"","sort":2,"status":"已审定"},{"id":"CT-04","cat":"古籍文献","title":"《创世纪》与人类起源","img":"assets/a_CT-04.jpg","body":"《创世纪》是纳西族最著名的东巴经典之一，讲述人类起源与洪水劫后余生的故事，与字典中诸多字形互为印证。经文以十数字表八十九音节，字简而意繁。李霖灿《纳西族象形标音文字字典》正是为解读这类经文而编，逐字标注字形、音标与出处，是今日核对字音字义的重要凭据。","source":"UNESCO 世界记忆遗产 / Wikimedia Commons","link":"https://commons.wikimedia.org/wiki/File:Annals_of_Creation_WDL3025.pdf","rel":"","sort":3,"status":"已审定"},{"id":"CT-05","cat":"壁画绘画","title":"白沙壁画：三教合流","img":"assets/a_CT-05.jpg","body":"白沙壁画主要绘于明代，集中在大宝积宫等处，是汉传佛教、藏传佛教与道教题材交融的产物。人物众多、线条遒劲、设色浓艳，融汇汉、藏、纳西多种绘画风格。壁画中常见的神佛、供养人形象，与东巴画中的神祇造型遥相呼应，是理解纳西视觉文化的重要现场。","source":"现场影像 · 白沙大宝积宫","link":"","rel":"","sort":4,"status":"已审定"},{"id":"CT-06","cat":"壁画绘画","title":"神路图与东巴画","img":"assets/a_CT-06.jpg","body":"东巴画是纳西族最古老、最有代表性的绘画，有竹笔画、木牌画、卷轴画三种基本形式。长卷《神路图》描绘灵魂穿越地狱、人间、天界的历程，画面长达十余米，人物与鬼神造型奇诡。东巴画以线描为主，设色浓烈，与象形文字同出一源，可视为“画出来的经文”。","source":"云南民族文化音像出版社","link":"http://ynmzyx.cn/zh-hans/content/502","rel":"","sort":5,"status":"已审定"},{"id":"CT-07","cat":"工艺与材料","title":"东巴纸：纸寿千年","img":"assets/a_CT-07.png","body":"东巴纸以丽江高海拔的荛花树皮为原料，经剥皮、浸泡、蒸煮、舂捣、抄纸、晒干等二十余道工序手工制成。荛花有微毒，故纸张防虫蛀、耐老化，民间有“纸寿千年”之说。它是中国手工纸中最厚的一种，可双面书写，是东巴经得以流传千年的物质载体。","source":"光明数字报《古道丽江·遇见东巴纸》","link":"https://epaper.gmw.cn/zhdsb/html/2025-04/16/nw.D110000zhdsb_20250416_1-12.htm","rel":"","sort":6,"status":"已审定"}],"carousel":[{"img":"assets/c_1.jpg","caption":"白沙大宝积宫壁画"},{"img":"assets/c_2.jpg","caption":"三思河"},{"img":"assets/c_3.jpg","caption":"白沙古镇路口"},{"img":"assets/c_4.jpg","caption":"拉市海暮色"},{"img":"assets/c_5.jpg","caption":"玉龙雪山"}],"glyph3d":{"glyph_001.png":"assets/g3_glyph_001.png","glyph_002.png":"assets/g3_glyph_002.png","glyph_003.png":"assets/g3_glyph_003.png","glyph_004.png":"assets/g3_glyph_004.png","glyph_005.png":"assets/g3_glyph_005.png","glyph_006.png":"assets/g3_glyph_006.png","glyph_007.png":"assets/g3_glyph_007.png","glyph_008.png":"assets/g3_glyph_008.png","glyph_009.png":"assets/g3_glyph_009.png","glyph_010.png":"assets/g3_glyph_010.png","glyph_011.png":"assets/g3_glyph_011.png","glyph_012.png":"assets/g3_glyph_012.png","glyph_013.png":"assets/g3_glyph_013.png","glyph_014.png":"assets/g3_glyph_014.png","glyph_015.png":"assets/g3_glyph_015.png","glyph_016.png":"assets/g3_glyph_016.png","glyph_017.png":"assets/g3_glyph_017.png","glyph_018.png":"assets/g3_glyph_018.png","glyph_019.png":"assets/g3_glyph_019.png","glyph_020.png":"assets/g3_glyph_020.png","glyph_021.png":"assets/g3_glyph_021.png","glyph_022.png":"assets/g3_glyph_022.png","glyph_023.png":"assets/g3_glyph_023.png","glyph_024.png":"assets/g3_glyph_024.png","glyph_025.png":"assets/g3_glyph_025.png","glyph_026.png":"assets/g3_glyph_026.png","glyph_027.png":"assets/g3_glyph_027.png","glyph_028.png":"assets/g3_glyph_028.png","glyph_029.png":"assets/g3_glyph_029.png","glyph_030.png":"assets/g3_glyph_030.png","glyph_031.png":"assets/g3_glyph_031.png","glyph_032.png":"assets/g3_glyph_032.png","glyph_033.png":"assets/g3_glyph_033.png","glyph_034.png":"assets/g3_glyph_034.png","glyph_035.png":"assets/g3_glyph_035.png","glyph_036.png":"assets/g3_glyph_036.png","glyph_037.png":"assets/g3_glyph_037.png","glyph_038.png":"assets/g3_glyph_038.png","glyph_039.png":"assets/g3_glyph_039.png","glyph_040.png":"assets/g3_glyph_040.png","glyph_041.png":"assets/g3_glyph_041.png","glyph_042.png":"assets/g3_glyph_042.png","glyph_043.png":"assets/g3_glyph_043.png","glyph_044.png":"assets/g3_glyph_044.png","glyph_045.png":"assets/g3_glyph_045.png","glyph_046.png":"assets/g3_glyph_046.png","glyph_047.png":"assets/g3_glyph_047.png","glyph_048.png":"assets/g3_glyph_048.png","glyph_049.png":"assets/g3_glyph_049.png","glyph_050.png":"assets/g3_glyph_050.png","glyph_051.png":"assets/g3_glyph_051.png","glyph_052.png":"assets/g3_glyph_052.png","glyph_053.png":"assets/g3_glyph_053.png","glyph_054.png":"assets/g3_glyph_054.png","glyph_055.png":"assets/g3_glyph_055.png","glyph_056.png":"assets/g3_glyph_056.png","glyph_057.png":"assets/g3_glyph_057.png","glyph_058.png":"assets/g3_glyph_058.png","glyph_059.png":"assets/g3_glyph_059.png","glyph_060.png":"assets/g3_glyph_060.png","glyph_061.png":"assets/g3_glyph_061.png","glyph_062.png":"assets/g3_glyph_062.png","glyph_063.png":"assets/g3_glyph_063.png","glyph_064.png":"assets/g3_glyph_064.png","glyph_065.png":"assets/g3_glyph_065.png","glyph_066.png":"assets/g3_glyph_066.png","glyph_067.png":"assets/g3_glyph_067.png","glyph_068.png":"assets/g3_glyph_068.png","glyph_069.png":"assets/g3_glyph_069.png","glyph_070.png":"assets/g3_glyph_070.png","glyph_071.png":"assets/g3_glyph_071.png","glyph_072.png":"assets/g3_glyph_072.png","glyph_073.png":"assets/g3_glyph_073.png","glyph_074.png":"assets/g3_glyph_074.png","glyph_075.png":"assets/g3_glyph_075.png","glyph_076.png":"assets/g3_glyph_076.png","glyph_077.png":"assets/g3_glyph_077.png","glyph_078.png":"assets/g3_glyph_078.png","glyph_079.png":"assets/g3_glyph_079.png","glyph_080.png":"assets/g3_glyph_080.png","glyph_081.png":"assets/g3_glyph_081.png","glyph_082.png":"assets/g3_glyph_082.png","glyph_083.png":"assets/g3_glyph_083.png","glyph_084.png":"assets/g3_glyph_084.png","glyph_085.png":"assets/g3_glyph_085.png","glyph_086.png":"assets/g3_glyph_086.png","glyph_087.png":"assets/g3_glyph_087.png","glyph_088.png":"assets/g3_glyph_088.png","glyph_089.png":"assets/g3_glyph_089.png","glyph_090.png":"assets/g3_glyph_090.png","glyph_091.png":"assets/g3_glyph_091.png","glyph_092.png":"assets/g3_glyph_092.png","glyph_093.png":"assets/g3_glyph_093.png","glyph_094.png":"assets/g3_glyph_094.png","glyph_095.png":"assets/g3_glyph_095.png","glyph_096.png":"assets/g3_glyph_096.png","glyph_097.png":"assets/g3_glyph_097.png","glyph_098.png":"assets/g3_glyph_098.png","glyph_099.png":"assets/g3_glyph_099.png","glyph_100.png":"assets/g3_glyph_100.png","glyph_101.png":"assets/g3_glyph_101.png"},"ali":"assets/ali.png"};
+const __ALI_DEFAULT__ = __DATA__.ali;
+window.__GLYPH3D__ = __DATA__.glyph3d;
+function __ali(name){ return __DATA__.ali; }   // 只保留日常装
+const __FAV_KEY__='dongba_fav_off', __WORK_KEY__='dongba_work_off';
+function __lsGet(k){ try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []} }
+function __lsSet(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} }
+function __qs(s){ const o={}; (s||'').replace(/^\?/,'').split('&').forEach(p=>{const i=p.indexOf('=');if(i>0)o[decodeURIComponent(p.slice(0,i))]=decodeURIComponent(p.slice(i+1))}); return o; }
+function __reply(text){
+  const INTRO='你好呀，我是阿丽！东巴文是纳西族千年传承的象形文字，见山画山、见水画水，被誉为"活的象形文字"。我可以带你查字、看四语对照，还能教你在画板上临摹哦～';
+  const t=(text||'').trim();
+  if(/你好|嗨|hi|您好/i.test(t)) return INTRO;
+  if(/查|字|意思|什么/.test(t)) return '你可以在「词典」里按汉字、拼音或纳西语读音检索，找到想要的东巴字哦～';
+  if(/画|临摹|写/.test(t)) return '去「画板」选一枚范字，就能蘸墨临摹啦，还能保存成图片呢！';
+  if(/文化|历史|来源|来历/.test(t)) return '「文化」长廊里有七篇短文，讲东巴文的来历、古籍、壁画与纸墨工艺～';
+  if(/收藏|成句|短句/.test(t)) return '在「我的」里可以收藏生字、取字成句，做一个竖排的东巴文短句～';
+  return INTRO+'\n你想先了解哪一部分？词典、文化还是画板？';
+}
+function __mock(path, opts){
+  opts=opts||{};
+  const [p, qs] = path.split('?'); const q=__qs(qs); const m=(opts.method||'GET').toUpperCase();
+  let body={}; try{ body=JSON.parse(opts.body||'{}') }catch(e){}
+  const resp = data => ({ok:true, status:200, json:async()=>({code:0,message:'ok',data})});
+  if(p==='/api/health') return resp({status:'up'});
+  if(p==='/api/carousel') return resp(__DATA__.carousel);
+  if(p==='/api/dict'){
+    return resp({categories:__DATA__.categories, strokes:[0,30], total:__DATA__.words.length});
+  }
+  if(p==='/api/words'){
+    let list=__DATA__.words.slice();
+    if(q.keyword){ const k=q.keyword.toLowerCase(); list=list.filter(w=>['cn','py','na','en','homophone'].some(f=>String(w[f]||'').toLowerCase().includes(k))); }
+    if(q.cat) list=list.filter(w=>w.cat===q.cat);
+    if(q.strokes){ const [lo,hi]=q.strokes.split('-').map(Number); list=list.filter(w=>w.strokes>=lo&&w.strokes<=hi); }
+    const total=list.length, page=+(q.page||1), size=+(q.size||24);
+    return resp({items:list.slice((page-1)*size,page*size), total, page, size});
+  }
+  if(p.indexOf('/api/words/')===0){
+    const id=p.split('/').pop(); const w=__DATA__.words.find(x=>x.id===id);
+    return w?resp(w):({ok:false,status:404,json:async()=>({code:1,message:'未找到该词条'})});
+  }
+  if(p==='/api/articles'){
+    let list=__DATA__.articles.slice(); if(q.cat) list=list.filter(a=>a.cat===q.cat);
+    return resp(list);
+  }
+  if(p.indexOf('/api/articles/')===0){
+    const id=p.split('/').pop(); const a=__DATA__.articles.find(x=>x.id===id);
+    return a?resp(a):({ok:false,status:404,json:async()=>({code:1,message:'未找到该短文'})});
+  }
+  if(p==='/api/favorites'){
+    if(m==='GET'){
+      const ids=__lsGet(__FAV_KEY__); const list=ids.map(id=>__DATA__.words.find(w=>w.id===id)).filter(Boolean);
+      return resp(list);
+    }
+    if(m==='POST'){
+      const ids=__lsGet(__FAV_KEY__); if(body.word_id&&ids.indexOf(body.word_id)<0){ids.push(body.word_id);__lsSet(__FAV_KEY__,ids);}
+      return resp({word_id:body.word_id,favorited:true});
+    }
+    if(m==='DELETE'){
+      let ids=__lsGet(__FAV_KEY__); ids=ids.filter(x=>x!==q.word_id); __lsSet(__FAV_KEY__,ids);
+      return resp({word_id:q.word_id,favorited:false});
+    }
+  }
+  if(p==='/api/chat'&&m==='POST'){
+    const reply=__reply(body.text);
+    return resp({reply, suggest:['查字','看文化','去画板']});
+  }
+  if(p==='/api/works'){
+    if(m==='GET') return resp(__lsGet(__WORK_KEY__));
+    if(m==='DELETE'){ let ws=__lsGet(__WORK_KEY__); ws=ws.filter(x=>x.id!==q.id); __lsSet(__WORK_KEY__,ws); return resp({id:q.id}); }
+  }
+  return resp({});
+}
+const __origFetch = window.fetch.bind(window);
+window.fetch = function(input, opts){
+  const u = typeof input==='string'?input:(input&&input.url)||'';
+  if(u.indexOf('/api/')>=0) return Promise.resolve(__mock(u+(opts&&opts.body instanceof FormData?'?'+Date.now():''), opts));
+  // 画板作品上传用 dataURL 存本地
+  if(u.indexOf('/api/works')>=0 && opts && opts.body instanceof FormData) return Promise.resolve(__mock(u,opts));
+  return __origFetch(input, opts);
+};
+</script>
+</head>
+<body>
+<!-- 导航 -->
+<header id="topbar">
+  <div class="brand"><span class="seal">東巴</span><span>四语数字词典</span></div>
+  <nav class="navlinks">
+    <a href="#/" data="/" class="on">首页</a>
+    <a href="#/dict" data="/dict">词典</a>
+    <a href="#/convert" data="/convert">转换</a>
+    <a href="#/culture" data="/culture">文化探索</a>
+    <a href="#/board" data="/board">画板</a>
+    <a href="#/me" data="/me">我的</a>
+  </nav>
+</header>
+
+<!-- 首页 -->
+<section class="view active" id="home">
+  <div class="hero">
+    <div class="carousel" id="carousel">
+      <div class="state-box"></div>
+    </div>
+    <div class="hero-veil"></div>
+    <div class="hero-inner">
+      <h1>东巴文 · 看图识字</h1>
+      <p class="sub">以<b>字形、纳西语读音、汉语释义、英文释义</b>四栏对照，<br>让一枚古老的象形字，重新开口说话。</p>
+      <div class="hero-cta">
+        <button class="btn primary" onclick="location.hash='#/dict'">进入词典</button>
+        <button class="btn" onclick="location.hash='#/convert'">输入汉字</button>
+      </div>
+    </div>
+    <div class="explore-next" onclick="document.getElementById('sec-paths').scrollIntoView({behavior:'smooth'})">
+      <div class="explore-arrow">↓</div><div class="explore-label">点击探索</div>
+    </div>
+  </div>
+
+  <div class="section" id="sec-paths">
+    <div class="sec-head"><span class="num">壹 · 一纸千年</span><h2>活的象形文字</h2></div>
+    <div class="float-stage reveal">
+      <canvas id="floatCanvas"></canvas>
+      <div class="zoom-btns"><button type="button" id="zoomIn" aria-label="放大">＋</button><button type="button" id="zoomOut" aria-label="缩小">－</button></div>
+      <div class="hint-float" id="floatHint">拖动旋转 · 滚轮缩放 · 悬停看字 · 点击查字</div>
+    </div>
+    <div class="quote reveal">
+      <div>
+        <div class="qt">斯究鲁究，木石上的记痕。</div>
+        <p>东巴文是纳西族先民创制的象形文字。它不靠抽象的笔画，而靠对天地万物的描摹——山是山，水是水，人是人。识字，先从看图开始。这套四语对照词典，把分散在纸本书页与字典图录里的读音与释义收拢到一处，让每一个字，都能被检索、被临摹、被放回它的文化语境。</p>
+      </div>
+      <figure class="quote-figure">
+        <img loading="lazy" src="assets/inline_1.jpg" alt="东巴古籍经卷现场影像">
+        <figcaption><a href="https://www.cnki.net/" target="_blank" rel="noopener noreferrer" title="前往中国知网检索东巴文相关文献">东巴经卷 · 现场影像</a></figcaption></figure>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sec-head"><span class="num">贰 · 四条路径</span><h2>如何使用</h2></div>
+    <div class="entries">
+      <div class="entry" onclick="location.hash='#/dict'"><span class="en-num">01 · DICTIONARY</span><h3>东巴词典</h3><p>四语对照，输入即检索。从字形到释义，一次看清。</p><span class="arrow">→</span></div>
+      <div class="entry" onclick="location.hash='#/convert'"><span class="en-num">02 · CONVERT</span><h3>汉字转换</h3><p>由形到义的反向路径，输入汉字或点选字形。</p><span class="arrow">→</span></div>
+      <div class="entry" onclick="location.hash='#/culture'"><span class="en-num">03 · CULTURE</span><h3>文化探索</h3><p>把词条放回它出生的场景：古籍、壁画、纸与墨。</p><span class="arrow">→</span></div>
+      <div class="entry" onclick="location.hash='#/board'"><span class="en-num">04 · TRACE</span><h3>临摹画板</h3><p>铺一层范字，提笔描画，让身体记住字的形状。</p><span class="arrow">→</span></div>
+    </div>
+  </div>
+  <footer class="footer">东巴文·四语数字词典 · 纳西族象形文字学习与传播</footer>
+</section>
+
+<!-- 词典 -->
+<section class="view" id="dict">
+  <div class="dict-wrap">
+    <div class="searchbar">
+      <span class="search-icon">⌕</span>
+      <input id="searchInput" placeholder="检索汉字 / 拼音 / 纳西语读音 / 英文，回车搜索" onkeydown="onSearch(event)">
+    </div>
+    <div class="result-meta" id="resultMeta"></div>
+    <div class="dict-body">
+      <aside class="filters" id="dictFilters">
+        <div class="state-box"></div>
+        <h4>索引方式</h4>
+        <div id="catTags"></div>
+        <h4 style="margin-top:18px">笔画</h4>
+        <div id="strokeTags">
+          <button class="tag on" data-v="" onclick="pickStroke('')">全部</button>
+          <button class="tag" data-v="1-2" onclick="pickStroke('1-2')">少</button>
+          <button class="tag" data-v="3-3" onclick="pickStroke('3-3')">多</button>
+        </div>
+      </aside>
+      <div>
+        <div class="grid" id="dictGrid"><div class="state-box"></div></div>
+        <div class="pager" id="pager" style="text-align:center;margin-top:26px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 转换 -->
+<section class="view" id="convert">
+  <div class="conv-wrap">
+    <div class="sec-head"><span class="num">转 · 由字到义</span><h2>汉字转换</h2></div>
+    <div class="conv-panel">
+      <input class="conv-input" id="convInput" placeholder="输入一个汉字，如「拉」「太阳」" onkeydown="if(event.key==='Enter')doConvert()">
+      <button class="btn primary" onclick="doConvert()">转换</button>
+    </div>
+    <div class="quick" id="quickTags"></div>
+    <div class="conv-out" id="convOut"><div class="state-box"></div></div>
+  </div>
+</section>
+
+<!-- 文化 -->
+<section class="view" id="culture">
+  <div class="culture-wrap">
+    <div class="sec-head"><span class="num">文 · 文化探索</span><h2>文化长廊</h2></div>
+    <p class="lead">文字不是孤立的符号。下面七条短文，把词条放回它出生的场景：文字的来历、古籍的流转、壁画的色彩、纸与墨的传承。</p>
+    <div class="cgrid" id="cgrid"><div class="state-box"></div></div>
+  </div>
+</section>
+
+<!-- 画板 -->
+<section class="view" id="board">
+  <div class="board-wrap">
+    <div class="sec-head"><span class="num">肆 · 临摹</span><h2>临摹画板</h2></div>
+    <div class="board-layout">
+      <aside class="tools">
+        <h4>范字</h4>
+        <input type="search" id="boardSearch" class="board-search" placeholder="搜汉字 / 拼音 / 谐音" autocomplete="off" oninput="loadBoardGlyphs()">
+        <img id="fanImg" style="display:none;width:100%;border:1px solid var(--line);margin-bottom:10px">
+        <div class="board-fan-grid" id="boardGlyphs"></div>
+        <h4 style="margin-top:16px">笔墨</h4>
+        <div class="ink-swatches" id="inkSwatches">
+          <button type="button" class="ink-dot on" data-color="#26221c" style="background:#26221c" title="墨黑" onclick="pickInk(this)"></button>
+          <button type="button" class="ink-dot" data-color="#a8342a" style="background:#a8342a" title="朱砂" onclick="pickInk(this)"></button>
+          <button type="button" class="ink-dot" data-color="#8a5a2b" style="background:#8a5a2b" title="赭石" onclick="pickInk(this)"></button>
+          <button type="button" class="ink-dot" data-color="#2f4f6f" style="background:#2f4f6f" title="靛蓝" onclick="pickInk(this)"></button>
+          <button type="button" class="ink-dot" data-color="#4a6b5d" style="background:#4a6b5d" title="草绿" onclick="pickInk(this)"></button>
+          <button type="button" class="ink-dot" data-color="#b08d4f" style="background:#b08d4f" title="泥金" onclick="pickInk(this)"></button>
+          <button type="button" class="ink-dot" data-color="#f7f0df" style="background:#f7f0df" title="宣白" onclick="pickInk(this)"></button>
+        </div>
+        <label>自定义墨色 <input type="color" id="inkColor" value="#26221c" onchange="pickInkFromInput()"></label><br>
+        <label>笔触 <input type="range" id="penSize" min="1" max="24" value="6" onchange="applyPen()"></label><br>
+        <label>范字浓度 <input type="range" id="fadeRange" min="10" max="80" value="30" onchange="redraw()"></label><br>
+        <label><input type="checkbox" id="showGuide" checked onchange="redraw()"> 参考格</label>
+        <p style="font-size:.72rem;color:var(--ink2);opacity:.75;margin:6px 0 0">可按汉字搜索范字，选好后画布中央会铺上淡色字形，照着描即可。</p>
+        <div class="board-actions" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">
+          <button class="btn" onclick="undoStroke()">撤销</button>
+          <button class="btn" onclick="clearBoard()">清空</button>
+          <button class="btn" onclick="saveBoard()">保存PNG</button>
+          <button class="btn primary" onclick="uploadBoard()">存云端</button>
+        </div>
+        <div class="board-status" id="boardStatus">0 笔</div>
+      </aside>
+      <div class="board-main">
+        <div class="canvas-box"><canvas id="boardCanvas"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 我的 -->
+<section class="view" id="me">
+  <div class="me-wrap">
+    <div class="me-head"><span class="num">我的卷册</span><h2>收藏与成句</h2></div>
+    <div class="me-sec">
+      <h3>收藏的字</h3>
+      <div class="fav-grid" id="favGrid"><div class="state-box"></div></div>
+    </div>
+    <div class="me-sec">
+      <h3>取字成句 <small style="font-weight:400;color:var(--ink2)">（自右向左竖排，最多六枚）</small></h3>
+      <div class="sentence-tool" id="sentencePreview"></div>
+      <div style="margin-top:10px;display:flex;gap:10px">
+        <button class="btn" onclick="clearSentence()">清空</button>
+        <button class="btn primary" onclick="alert('可在词典点开词条，用「取字成句」加入文字')">继续取字</button>
+      </div>
+      <figure class="scroll"><div class="scroll-rod"></div>
+        <div class="scroll-body" id="sentenceScroll"></div><div class="scroll-rod"></div></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 助手阿丽 -->
+<div id="ali" class="ali-float">
+  <img loading="lazy" id="aliImg" src="assets/inline_2.png" alt="助手阿丽" onclick="openAli()">
+</div>
+
+<div class="ali-panel" id="aliPanel">
+  <div class="ali-top"><b>阿丽 · 东巴小助手</b><button class="back" onclick="closeAli()">×</button></div>
+  <div class="ali-msgs" id="aliMsgs"></div>
+  <div class="ali-input"><input id="aliInput" placeholder="问我东巴文…" onkeydown="if(event.key==='Enter')sendAli()"><button class="btn primary" onclick="sendAli()">发送</button></div>
+</div>
+
+<!-- 词条详情覆盖层 -->
+<div class="overlay" id="detailPanel">
+  <div class="scroll">
+    <div class="scroll-rod"></div>
+    <div class="scroll-body">
+      <button class="scroll-close" onclick="closeDetail()">×</button>
+      <div id="detailBody"><div class="state-box"></div></div>
+    </div>
+    <div class="scroll-rod"></div>
+  </div>
+</div>
+
+<!-- 文化详情覆盖层 -->
+<div class="overlay" id="articlePanel">
+  <div class="scroll">
+    <div class="scroll-rod"></div>
+    <div class="scroll-body">
+      <button class="scroll-close" onclick="closeArticle()">×</button>
+      <div id="articleBody"><div class="state-box"></div></div>
+    </div>
+    <div class="scroll-rod"></div>
+  </div>
+</div>
+
+<script>
+/* 东巴文·四语数字词典 —— 前端数据驱动 SPA
+   所有业务数据经后端 API 获取，前端零内嵌业务数据 */
+'use strict';
+
+const API = '';                 // 同源部署；本地file打开时可用 http://127.0.0.1:8100
+const TOKEN_KEY = 'dongba_token';
+function token() {
+  let t = localStorage.getItem(TOKEN_KEY);
+  if (!t) { t = 'u_' + Math.random().toString(36).slice(2, 10); localStorage.setItem(TOKEN_KEY, t); }
+  return t;
+}
+
+/* ---------- 通用请求 ---------- */
+async function api(path, opts = {}) {
+  const state = opts.state;
+  if (state) setState(state, 'loading');
+  try {
+    const res = await fetch(API + path, {
+      method: opts.method || 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    if (j.code !== 0) throw new Error(j.message || '请求失败');
+    if (state) setState(state, 'ready');
+    return j.data;
+  } catch (e) {
+    if (state) setState(state, 'error');
+    throw e;
+  }
+}
+
+/* ---------- 四态容器 ---------- */
+function setState(el, s) {
+  if (!el) return;
+  el.dataset.state = s;
+  const box = el.querySelector(':scope > .state-box');
+  if (!box) return;
+  if (s === 'loading') box.innerHTML = '<div class="state-hint">正在加载…</div>';
+  else if (s === 'error') box.innerHTML = '<div class="state-hint">加载失败，<a href="javascript:void(0)" onclick="location.reload()">重试</a></div>';
+  else box.innerHTML = '';
+}
+
+/* ---------- 全局状态 ---------- */
+const S = {
+  words: [], total: 0, page: 1, size: 24,
+  keyword: '', cat: '', strokes: '',
+  cats: [], articles: [], carousel: [],
+  favorites: [], detail: null,
+  aliOutfit: localStorage.getItem('dongba_ali_outfit') || 'ali-default.png',
+  aliIntroShown: false,
+  sentence: []   // 取字成句
+};
+try{localStorage.removeItem('dongba_ali_outfit')}catch(e){}
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- 路由 ---------- */
+const ROUTES = ['/', '/dict', '/convert', '/culture', '/board', '/me'];
+function route() {
+  let h = location.hash.replace(/^#/, '') || '/';
+  if (!ROUTES.includes(h)) h = '/';
+  $$('.view').forEach(v => v.classList.remove('active'));
+  const map = { '/': 'home', '/dict': 'dict', '/convert': 'convert',
+                '/culture': 'culture', '/board': 'board', '/me': 'me' };
+  const id = map[h];
+  const view = document.getElementById(id);
+  if (view) view.classList.add('active');
+  $$('.navlinks a').forEach(a => a.classList.toggle('on', a.dataset.route === h));
+  updateAli(h);
+  window.scrollTo(0, 0);
+  if (h === '/' && !S.carousel.length) loadCarousel();
+  if (h === '/dict' && !S.cats.length) loadDictMeta();
+  if (h === '/culture' && !S.articles.length) loadArticles();
+  if (h === '/me') loadFavorites();
+  if (h === '/board') setTimeout(() => { if (boardCtx) { const cv = $('#boardCanvas'); cv.width = cv.parentElement.clientWidth || 800; cv.height = cv.parentElement.clientHeight || 460; redraw(); } }, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- 首页 ---------- */
+async function loadCarousel() {
+  const box = $('#carousel');
+  setState(box, 'loading');
+  try {
+    S.carousel = await api('/api/carousel');
+    box.innerHTML = S.carousel.map((s, i) =>
+      `<div class="slide${i === 0 ? ' on' : ''}"><img src="${s.img}" alt="${esc(s.caption)}"></div>`
+    ).join('') +
+      `<button class="car-arr l" onclick="carMove(-1)">‹</button>
+       <button class="car-arr r" onclick="carMove(1)">›</button>
+       <div class="car-dots" id="carDots"></div>
+       <div class="cap"><span id="carCap">${esc(S.carousel[0].caption)}</span><small>现场影像</small></div>`;
+    renderDots(); autoCarousel();
+    setState(box, 'ready');
+  } catch (e) { setState(box, 'error'); }
+}
+let carIdx = 0, carTimer = null;
+function carMove(d) {
+  if (!S.carousel.length) return;
+  carIdx = (carIdx + d + S.carousel.length) % S.carousel.length;
+  $$('#carousel .slide').forEach((s, i) => s.classList.toggle('on', i === carIdx));
+  $('#carCap') && ($('#carCap').textContent = S.carousel[carIdx].caption);
+  renderDots();
+}
+function renderDots() {
+  const d = $('#carDots'); if (!d) return;
+  d.innerHTML = S.carousel.map((_, i) =>
+    `<i class="${i === carIdx ? 'on' : ''}" onclick="carIdx=${i};carMove(0)"></i>`).join('');
+}
+function autoCarousel() {
+  clearInterval(carTimer);
+  carTimer = setInterval(() => carMove(1), 4000);
+}
+
+/* ===== 首页：三维字形悬浮场 (Canvas 伪3D 球面) =====
+   严格参照用户提供的参考网页：透明字形图经 source-in 染成金色(#d2a94f)，
+   球面分布、自转、拖拽旋转、滚轮缩放、悬停高亮、点击进详情。 */
+let floatState = null, floatRAF = null, floatImgs = {}, goldImgs = {}, floatMouse = {x:0, y:0};
+function tintGlyph(im) {
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  const ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0);
+  ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = '#d2a94f'; ctx.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+/* 字场专用字形路径：优先用透明 glyph_NNN.png（与参考词库 g 对应）
+   离线版注入 __GLYPH3D__ 映射(dataURI)，在线版直接用静态路径 */
+function floatGlyphPath(g){
+  const key = 'glyph_' + String(g).padStart(3,'0') + '.png';
+  if (typeof __GLYPH3D__ !== 'undefined' && __GLYPH3D__[key]) return __GLYPH3D__[key];
+  return '/static/assets/glyphs3d/' + key;
+}
+async function initFloatField() {
+  const cv = $('#floatCanvas'); if (!cv) return;
+  // 字场用词典100字：优先内联 FLOAT_WORDS，否则回退 API（字形取词典字库抠图）
+  let words = (typeof FLOAT_WORDS !== 'undefined' && FLOAT_WORDS.length) ? FLOAT_WORDS : [];
+  if (!words.length) {
+    try { const d = await api('/api/words?size=100'); words = d.items.map(w => ({ id:w.id, g:w.g||0, cn:w.cn, py:w.py, na:w.na, glyph:w.glyph })); } catch (e) { return; }
+  }
+  if (!words.length) return;
+  const N = window.innerWidth < 720 ? 56 : 96;
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const w = words[i % words.length];
+    const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2;
+    const r = 1.2 + Math.random() * 3.2;
+    pts.push({ w, x: r*Math.sqrt(1-u*u)*Math.cos(t), y: r*u*0.75,
+      z: r*Math.sqrt(1-u*u)*Math.sin(t), ph: Math.random()*Math.PI*2, sp: 0.6+Math.random()*0.5 });
+  }
+  floatState = { pts, yaw:0, pitch:0, tyaw:0, tpitch:0, dist:8.8, tdist:8.8, hover:null };
+  // 预载字形图：透明PNG -> 染色为金色
+  const used = [...new Set(pts.map(p => p.w.g || p.w.id))];
+  used.forEach(key => {
+    const src = floatGlyphPath(key);
+    const im = new Image(); im.src = src;
+    im.onload = () => { goldImgs[src] = tintGlyph(im); };
+    floatImgs[src] = im;
+  });
+  resizeFloatField(); bindFloatEvents();
+  if (floatRAF) cancelAnimationFrame(floatRAF);
+  loopFloatField();
+}
+function resizeFloatField() {
+  const cv = $('#floatCanvas'); if (!cv) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  cv.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+function bindFloatEvents() {
+  const cv = $('#floatCanvas'); if (!cv || !floatState) return;
+  const pointers = new Map();           // 活跃指针：id -> {x,y}
+  let pinch = null;                     // 双指捏合基准 {dist, zoom}
+  let dragMoved = false;               // 本次按下是否发生过拖动（用于区分点击与拖拽）
+  const ZMIN = 5.4, ZMAX = 16;         // 缩放范围（按钮/滚轮/捏合共用）
+
+  cv.onpointerdown = e => {
+    cv.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    dragMoved = false;
+    if (pointers.size === 1) {
+      cv._drag = {x:e.clientX, y:e.clientY, yaw:floatState.tyaw, pitch:floatState.tpitch};
+    } else if (pointers.size === 2) {
+      cv._drag = null;                 // 双指时停止单指旋转
+      const [a,b] = [...pointers.values()];
+      pinch = {dist: Math.hypot(a.x-b.x, a.y-b.y) || 1, zoom: floatState.tdist};
+    }
+  };
+  cv.onpointermove = e => {
+    const r = cv.getBoundingClientRect();
+    const isDown = pointers.has(e.pointerId);
+    if (isDown) pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (!isDown) { floatMouse.x = e.clientX - r.left; floatMouse.y = e.clientY - r.top; }
+    if (pointers.size >= 2 && pinch) {
+      const [a,b] = [...pointers.values()];
+      const d = Math.hypot(a.x-b.x, a.y-b.y) || 1;
+      floatState.tdist = Math.max(ZMIN, Math.min(ZMAX, pinch.zoom * pinch.dist / d)); // 拉开放大、捏合缩小
+      dragMoved = true;
+    } else if (pointers.size === 1 && cv._drag) {
+      const dx = e.clientX - cv._drag.x, dy = e.clientY - cv._drag.y;
+      if (Math.hypot(dx,dy) > 6) dragMoved = true;
+      floatMouse.x = e.clientX - r.left; floatMouse.y = e.clientY - r.top;
+      floatState.tyaw = cv._drag.yaw + dx*0.005;
+      floatState.tpitch = Math.max(-.8, Math.min(.8, cv._drag.pitch + dy*0.005));
+    }
+  };
+  const endPointer = e => {
+    const tap = pointers.size === 1 && !dragMoved && e.type === 'pointerup';
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (pointers.size === 1) { // 从双指回到单指，重建拖动基准避免跳变
+      const p = [...pointers.values()][0];
+      cv._drag = {x:p.x, y:p.y, yaw:floatState.tyaw, pitch:floatState.tpitch};
+    } else if (pointers.size === 0) {
+      cv._drag = null;
+      if (tap && floatState.hover) openFloatDetail(floatState.hover);
+    }
+  };
+  cv.onpointerup = endPointer;
+  cv.onpointercancel = endPointer;
+  cv.onpointerleave = () => { if (!pointers.size) { floatMouse.x = -999; floatMouse.y = -999; } };
+  cv.onwheel = e => { e.preventDefault(); floatState.tdist = Math.max(ZMIN, Math.min(ZMAX, floatState.tdist + e.deltaY*0.008)); };
+  // 鼠标：仅未拖动时点击查字（触摸已在 pointerup 处理，避免重复触发）
+  cv.onclick = e => { if (e.pointerType !== 'touch' && !dragMoved && floatState.hover) openFloatDetail(floatState.hover); };
+
+  // 缩放按钮（手机辅助 / 电脑也可用）
+  const zin = $('#zoomIn'), zout = $('#zoomOut');
+  if (zin) zin.onclick = () => { floatState.tdist = Math.max(ZMIN, floatState.tdist - 1.1); };
+  if (zout) zout.onclick = () => { floatState.tdist = Math.min(ZMAX, floatState.tdist + 1.1); };
+
+  // 根据设备更新提示文字
+  const hint = $('#floatHint');
+  if (hint && matchMedia('(pointer:coarse)').matches) hint.textContent = '单指拖动旋转 · 双指捏合缩放 · 轻点查字';
+  window.addEventListener('resize', resizeFloatField);
+}
+function loopFloatField() {
+  if (!floatState) return;
+  const cv = $('#floatCanvas');
+  if (document.hidden || !$('#home').classList.contains('active')) { floatRAF = requestAnimationFrame(loopFloatField); return; }
+  const st = floatState, W = cv.clientWidth, H = cv.clientHeight, ctx = cv.getContext('2d');
+  st.yaw += (st.tyaw - st.yaw) * .08; st.pitch += (st.tpitch - st.pitch) * .08;
+  st.tyaw += .0012; st.dist += (st.tdist - st.dist) * .1;
+  const cx = W/2, cy = H/2, f = W*0.9;
+  ctx.clearRect(0, 0, W, H);
+  const t = performance.now()/1000;
+  const proj = [];
+  for (const p of st.pts) {
+    const yy = p.y + Math.sin(t*p.sp + p.ph)*0.12;
+    const cosY=Math.cos(st.yaw), sinY=Math.sin(st.yaw), cosP=Math.cos(st.pitch), sinP=Math.sin(st.pitch);
+    const x1 = p.x*cosY - p.z*sinY, z1 = p.x*sinY + p.z*cosY;
+    const y2 = yy*cosP - z1*sinP, z2 = yy*sinP + z1*cosP;
+    const zc = z2 + st.dist; if (zc <= 0.5) continue;
+    const sx = cx + x1*f/zc, sy = cy - y2*f/zc, scale = f/zc*0.06;
+    proj.push({p, sx, sy, scale, zc});
+  }
+  proj.sort((a,b) => b.zc - a.zc);
+  let hovered = null;
+  for (const o of proj) {
+    const size = Math.max(14, Math.min(118, o.scale*62));
+    const d = Math.hypot(o.sx - floatMouse.x, o.sy - floatMouse.y);
+    if (d < Math.max(22, size/2) && (!hovered || o.zc < hovered.zc)) hovered = o;
+  }
+  st.hover = hovered ? hovered.p.w : null;
+  cv.style.cursor = hovered ? 'pointer' : 'grab';
+  for (const o of proj) {
+    const size = Math.max(14, Math.min(118, o.scale*62));
+    drawFloatGlyph(ctx, o, size, hovered);
+  }
+  floatRAF = requestAnimationFrame(loopFloatField);
+}
+function drawFloatGlyph(ctx, o, size, hovered) {
+  const isHov = hovered && hovered.p === o.p;
+  const alpha = Math.max(.12, Math.min(.7, 0.75*(1-(o.zc-6)/10)));
+  const src = floatGlyphPath(o.p.w.g || o.p.w.id), im = goldImgs[src] || floatImgs[src];
+  const ready = im && (goldImgs[src] || im.complete);
+  ctx.save();
+  ctx.globalAlpha = isHov ? 1 : alpha;
+  if (ready) ctx.drawImage(im, o.sx-size/2, o.sy-size/2, size, size);
+  else { ctx.fillStyle = isHov ? '#a8342a' : '#c69a45'; ctx.beginPath(); ctx.arc(o.sx, o.sy, size/4, 0, 7); ctx.fill(); }
+  if (isHov) {
+    ctx.globalAlpha = 1;
+    const w = o.p.w, label = `${w.cn} · ${w.py}${w.na ? ' · ' + w.na : ''}`;
+    ctx.font = '14px "Noto Serif SC",serif';
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(255,250,238,.95)'; ctx.fillRect(o.sx+14, o.sy-14, tw+18, 28);
+    ctx.strokeStyle = '#a8342a'; ctx.lineWidth = 1; ctx.strokeRect(o.sx+14, o.sy-14, tw+18, 28);
+    ctx.fillStyle = '#a8342a'; ctx.fillText(label, o.sx+23, o.sy+5);
+  }
+  ctx.restore();
+}
+
+/* ---------- 词典 ---------- */
+async function loadDictMeta() {
+  const box = $('#dictFilters'); setState(box, 'loading');
+  try {
+    const d = await api('/api/dict');
+    S.cats = d.categories;
+    const catBox = $('#catTags');
+    catBox.innerHTML = `<button class="tag${S.cat === '' ? ' on' : ''}" data-cat="" onclick="pickCat('')">全部</button>` +
+      S.cats.map(c => `<button class="tag${S.cat === c.name ? ' on' : ''}" data-cat="${c.name}" onclick="pickCat('${c.name}')">${esc(c.name)}</button>`).join('');
+    setState(box, 'ready');
+    loadWords();
+  } catch (e) { setState(box, 'error'); }
+}
+function pickCat(c) { S.cat = c; S.page = 1; $$('#catTags .tag').forEach(t => t.classList.toggle('on', t.dataset.cat === c)); loadWords(); }
+function pickStroke(v) { S.strokes = v; S.page = 1; $$('#strokeTags .tag').forEach(t => t.classList.toggle('on', t.dataset.v === v)); loadWords(); }
+function onSearch(e) {
+  if (e && e.key && e.key !== 'Enter') return;
+  S.keyword = $('#searchInput').value.trim(); S.page = 1; loadWords();
+}
+async function loadWords() {
+  const box = $('#dictGrid'); setState(box, 'loading');
+  const qs = new URLSearchParams({ keyword: S.keyword, cat: S.cat, strokes: S.strokes, page: S.page, size: S.size });
+  try {
+    const d = await api('/api/words?' + qs);
+    S.words = d.items; S.total = d.total;
+    $('#resultMeta').innerHTML = S.total
+      ? `共 <b>${d.total}</b> 枚字 · 第 ${d.page} 页` : '未找到匹配的字';
+    if (!d.items.length) {
+      box.innerHTML = `<div class="empty">没有匹配的字，换个关键词试试，或去<a href="#/convert">汉字转换</a>看看。</div>`;
+    } else {
+      box.innerHTML = d.items.map(w => `
+        <div class="wcard" onclick="openDetail('${w.id}')">
+          <div class="gw"><img loading="lazy" src="${w.glyph}" alt="${esc(w.cn)}" loading="lazy">
+            ${w.homophone ? '<span class="badge">谐音</span>' : ''}</div>
+          <div class="info">
+            <div class="cn">${esc(w.cn)}<span class="py">${esc(w.py)}</span></div>
+            <div class="na">纳西语：${esc(w.na || '—')}</div>
+            <div class="en">${esc(w.en)} · ${esc(w.cat)}</div>
+          </div>
+        </div>`).join('');
+      renderPager();
+    }
+    setState(box, 'ready');
+  } catch (e) { setState(box, 'error'); }
+}
+function renderPager() {
+  const pages = Math.ceil(S.total / S.size);
+  const p = $('#pager'); if (!p) return;
+  if (pages <= 1) { p.innerHTML = ''; return; }
+  let h = '';
+  if (S.page > 1) h += `<button class="btn" onclick="goPage(${S.page - 1})">上一页</button>`;
+  h += `<span style="margin:0 12px;color:var(--ink2)">${S.page} / ${pages}</span>`;
+  if (S.page < pages) h += `<button class="btn" onclick="goPage(${S.page + 1})">下一页</button>`;
+  p.innerHTML = h;
+}
+function goPage(n) { S.page = n; loadWords(); window.scrollTo(0, 90); }
+
+/* 词条详情：用 scroll-panel 覆盖层 */
+async function openDetail(id) {
+  const panel = $('#detailPanel'), body = $('#detailBody');
+  panel.classList.add('show'); setState(body, 'loading');
+  try {
+    const w = await api('/api/words/' + id);
+    S.detail = w;
+    body.innerHTML = `
+      <div class="detail-grid">
+        <div class="detail-glyph"><img loading="lazy" src="${w.glyph}" alt="${esc(w.cn)}"></div>
+        <div>
+          <div class="detail-cn">${esc(w.cn)} <span class="detail-py">${esc(w.py)}</span></div>
+          <div class="detail-block"><b>纳西语读音</b>　${esc(w.na || '—')}${w.homophone ? ' · <span style="color:var(--cinnabar)">' + esc(w.homophone) + '（谐音）</span>' : ''}</div>
+          <div class="detail-block"><b>英文</b>　${esc(w.en)}</div>
+          <div class="detail-block"><b>义类</b>　${esc(w.cat)}</div>
+          <div class="detail-block"><b>字形说明</b>　${esc(w.note)}</div>
+          <div class="detail-block"><b>审定状态</b>　<span class="badge">${esc(w.status)}</span></div>
+          <div class="detail-actions">
+            <button class="btn primary" onclick="toggleFav('${w.id}')" id="favBtn">收藏</button>
+            <button class="btn" onclick="addToSentence('${w.id}')">取字成句</button>
+          </div>
+        </div>
+      </div>`;
+    setState(body, 'ready');
+  } catch (e) { setState(body, 'error'); }
+}
+function closeDetail() { $('#detailPanel').classList.remove('show'); }
+
+/* 三维字场专用详情：用字场词库对象直接渲染，避免新旧词库 id 错位 */
+function openFloatDetail(w) {
+  if (!w) return;
+  const panel = $('#detailPanel'), body = $('#detailBody');
+  panel.classList.add('show');
+  S.detail = w;
+  const gsrc = floatGlyphPath(w.g || w.id);
+  body.innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-glyph"><img src="${gsrc}" alt="${esc(w.cn)}"></div>
+      <div>
+        <div class="detail-cn">${esc(w.cn)} <span class="detail-py">${esc(w.py)}</span></div>
+        <div class="detail-block"><b>纳西语读音</b>　${esc(w.na || '—')}${w.homophone ? ' · <span style="color:var(--cinnabar)">' + esc(w.homophone) + '（谐音）</span>' : ''}</div>
+        <div class="detail-block"><b>英文</b>　${esc(w.en || '')}</div>
+        <div class="detail-block"><b>义类</b>　${esc(w.cat || '')}</div>
+        <div class="detail-block"><b>字形说明</b>　${esc(w.note || '')}</div>
+        <div class="detail-actions">
+          <button class="btn primary" onclick="toggleFav('${w.id}')" id="favBtn">收藏</button>
+        </div>
+      </div>
+    </div>`;
+  setState(body, 'ready');
+}
+
+/* ---------- 汉字转换 ---------- */
+let convResults = [];
+async function doConvert() {
+  const kw = $('#convInput').value.trim();
+  const out = $('#convOut'); setState(out, 'loading');
+  if (!kw) { setState(out, 'ready'); out.innerHTML = '<div class="empty">请输入一个汉字，或点选下方字形。</div>'; return; }
+  try {
+    const d = await api('/api/words?keyword=' + encodeURIComponent(kw) + '&size=24');
+    convResults = d.items;
+    if (!d.items.length) {
+      out.innerHTML = `<div class="empty">暂时没有“${esc(kw)}”对应的东巴字。<br><small>可试试相近的字，或浏览词典。</small></div>`;
+    } else {
+      out.innerHTML = d.items.map(w => `
+        <div class="flipcard" onclick="this.classList.toggle('flipped')">
+          <div class="flipface front"><img loading="lazy" src="${w.glyph}" alt="${esc(w.cn)}"><div>${esc(w.cn)}</div></div>
+          <div class="flipface back"><b>${esc(w.cn)}</b><p>${esc(w.py)}</p><p>${esc(w.na)}</p><p>${esc(w.en)}</p></div>
+        </div>`).join('');
+    }
+    setState(out, 'ready');
+  } catch (e) { setState(out, 'error'); }
+}
+async function loadQuick() {
+  try {
+    const d = await api('/api/words?size=12');
+    $('#quickTags').innerHTML = d.items.map(w =>
+      `<button class="tag" onclick="$('#convInput').value='${esc(w.cn.split('/')[0])}';doConvert()">${esc(w.cn)}</button>`).join('');
+  } catch (e) {}
+}
+
+/* ---------- 文化 ---------- */
+async function loadArticles() {
+  const box = $('#cgrid'); setState(box, 'loading');
+  try {
+    S.articles = await api('/api/articles');
+    box.innerHTML = S.articles.map(a => `
+      <article class="ccard" onclick="openArticle('${a.id}')">
+        <div class="cimg"><img loading="lazy" src="${a.img}" alt="${esc(a.title)}" loading="lazy"></div>
+        <div class="cbody"><span class="cat">${esc(a.cat)}</span>
+          <h3>${esc(a.title)}</h3>
+          <p>${esc(a.body.slice(0, 60))}…</p>
+          <span class="csrc">${esc(a.source)}</span>${a.link ? `<a class="csrc-link" href="${esc(a.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">原文链接 ↗</a>` : ''}</div>
+      </article>`).join('');
+    setState(box, 'ready');
+  } catch (e) { setState(box, 'error'); }
+}
+async function openArticle(id) {
+  const panel = $('#articlePanel'), body = $('#articleBody');
+  panel.classList.add('show'); setState(body, 'loading');
+  try {
+    const a = await api('/api/articles/' + id);
+    body.innerHTML = `
+      <div class="cat">${esc(a.cat)}</div>
+      <h2>${esc(a.title)}</h2>
+      <img class="cimg" src="${a.img}" alt="${esc(a.title)}" style="width:100%;margin:16px 0">
+      <div class="ctext">${esc(a.body)}</div>
+      <div class="csrc" style="margin-top:18px">来源：${esc(a.source)}
+        ${a.link ? ` · <a href="${esc(a.link)}" target="_blank" rel="noopener" class="clink">原文链接 ↗</a>` : ''}</div>`;
+    setState(body, 'ready');
+  } catch (e) { setState(body, 'error'); }
+}
+function closeArticle() { $('#articlePanel').classList.remove('show'); }
+
+/* ---------- 收藏 ---------- */
+async function loadFavorites() {
+  const box = $('#favGrid'); setState(box, 'loading');
+  try {
+    S.favorites = await api('/api/favorites?token=' + token());
+    if (!S.favorites.length) {
+      box.innerHTML = `<div class="me-empty">还没有收藏。去<a href="#/dict">词典</a>挑几枚喜欢的字吧。</div>`;
+    } else {
+      box.innerHTML = S.favorites.map(w => `
+        <div class="wcard" onclick="openDetail('${w.id}')">
+          <div class="gw"><img loading="lazy" src="${w.glyph}" alt="${esc(w.cn)}"></div>
+          <div class="info"><div class="cn">${esc(w.cn)}</div>
+            <div class="na">${esc(w.na)}</div>
+            <button class="btn" style="margin-top:8px;font-size:.75rem" onclick="event.stopPropagation();toggleFav('${w.id}')">取消收藏</button></div>
+        </div>`).join('');
+    }
+    setState(box, 'ready');
+  } catch (e) { setState(box, 'error'); }
+}
+async function toggleFav(id) {
+  const fav = S.favorites.some(w => w.id === id);
+  try {
+    if (fav) await api('/api/favorites?token=' + token() + '&word_id=' + id, { method: 'DELETE' });
+    else await api('/api/favorites', { method: 'POST', body: { token: token(), word_id: id } });
+    const btn = $('#favBtn');
+    if (btn) btn.textContent = fav ? '收藏' : '已收藏 ✓';
+    if (location.hash === '#/me') loadFavorites();
+  } catch (e) {}
+}
+
+/* ---------- 取字成句 ---------- */
+async function addToSentence(id) {
+  if (S.sentence.length >= 6) { alert('最多六枚字'); return; }
+  let w = S.words.find(x => x.id === id) || S.detail ||
+          S.favorites.find(x => x.id === id);
+  if (!w || w.id !== id) {
+    try { w = await api('/api/words/' + id); } catch (e) { return; }
+  }
+  S.sentence.push(w);
+  renderSentence();
+  closeDetail();
+  location.hash = '#/me';
+}
+function renderSentence() {
+  const box = $('#sentencePreview'); if (!box) return;
+  if (!S.sentence.length) {
+    box.innerHTML = '<div class="me-empty">尚未取字，去词典点开词条「取字成句」</div>';
+    const roll = $('#sentenceScroll'); if (roll) roll.innerHTML = '';
+    return;
+  }
+  // 自右向左竖排
+  box.innerHTML = `<div class="pick-glyphs" style="flex-direction:row-reverse">` +
+    S.sentence.map((w, i) => `<div class="pick-glyphs" style="flex-direction:column"><img loading="lazy" src="${w.glyph}" style="height:70px"><span>${esc(w.cn)}</span><a href="javascript:void(0)" onclick="removeSentence(${i})">×</a></div>`).join('') +
+    `</div>`;
+  // 卷轴竖排短句（自右向左）
+  const roll = $('#sentenceScroll');
+  if (roll) roll.innerHTML = '<div style="display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:10px">' +
+    S.sentence.map(w => `<div style="text-align:center"><img loading="lazy" src="${w.glyph}" style="height:80px"><div style="font-size:.7rem;color:var(--ink2)">${esc(w.cn)}</div></div>`).join('') +
+    '</div><div style="color:var(--cinnabar);text-align:left;margin-top:14px">東巴 · 成句</div>';
+}
+function removeSentence(i) { S.sentence.splice(i, 1); renderSentence(); }
+function clearSentence() { S.sentence = []; renderSentence(); }
+
+/* ---------- 画板 ---------- */
+let boardCtx, drawing = false, strokes = [], curStroke = [], curColor = '#26221c', curSize = 6;
+let fanSrc = null, fanImage = null;
+function initBoard() {
+  const cv = $('#boardCanvas'); if (!cv) return;
+  const box = cv.parentElement;
+  function size() { cv.width = box.clientWidth; cv.height = box.clientHeight || 460; }
+  size(); boardCtx = cv.getContext('2d'); boardCtx.lineCap = 'round'; boardCtx.lineJoin = 'round';
+  window.addEventListener('resize', size);
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => { drawing = true; curStroke = [pos(e)]; curColor = $('#inkColor').value; curSize = parseInt($('#penSize').value) || 6; });
+  cv.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    curStroke.push(pos(e)); drawStroke(curStroke, curColor, curSize);
+  });
+  cv.addEventListener('pointerup', () => {
+    if (!drawing) return; drawing = false;
+    if (curStroke.length) { strokes.push({ pts: curStroke, color: curColor, size: curSize }); curStroke = []; }
+    $('#boardStatus') && ($('#boardStatus').textContent = strokes.length + ' 笔');
+  });
+  loadBoardGlyphs();
+}
+function applyPen() {
+  if (!boardCtx) return;
+  boardCtx.strokeStyle = $('#inkColor').value;
+  boardCtx.lineWidth = parseInt($('#penSize').value);
+}
+function drawStroke(pts, color, size) {
+  if (!boardCtx) return;
+  boardCtx.strokeStyle = color || $('#inkColor').value;
+  boardCtx.lineWidth = size || parseInt($('#penSize').value) || 6;
+  boardCtx.beginPath();
+  pts.forEach((p, i) => i ? boardCtx.lineTo(p.x, p.y) : boardCtx.moveTo(p.x, p.y));
+  boardCtx.stroke();
+}
+function pickInk(btn) {
+  const color = btn.dataset.color;
+  $('#inkColor').value = color;
+  $$('#inkSwatches .ink-dot').forEach(d => d.classList.toggle('on', d === btn));
+  applyPen();
+}
+function pickInkFromInput() {
+  const c = ($('#inkColor').value || '').toLowerCase();
+  $$('#inkSwatches .ink-dot').forEach(d => d.classList.toggle('on', (d.dataset.color || '').toLowerCase() === c));
+  applyPen();
+}
+function redraw() {
+  const cv = $('#boardCanvas'); if (!cv || !boardCtx) return;
+  // 画板首次进入时若尺寸为 0（section 隐藏时初始化），在此补正
+  if (!cv.width || !cv.height) {
+    cv.width = cv.parentElement.clientWidth || 800;
+    cv.height = cv.parentElement.clientHeight || 460;
+  }
+  boardCtx.clearRect(0, 0, cv.width, cv.height);
+  drawGuide();
+  strokes.forEach(s => drawStroke(s.pts, s.color, s.size));
+  const st = $('#boardStatus'); if (st) st.textContent = strokes.length + ' 笔';
+}
+function drawGuide() {
+  const cv = $('#boardCanvas');
+  // 中央范字临摹底图：选中范字后以可调浓度铺在画布中央
+  if (fanSrc) {
+    if (!fanImage || fanImage.src !== fanSrc) { fanImage = new Image(); fanImage.src = fanSrc; }
+    if (fanImage.complete && fanImage.naturalWidth) {
+      const alphaEl = $('#fadeRange'); const alpha = alphaEl ? (parseInt(alphaEl.value) / 100) : 0.25;
+      const s = Math.min(cv.width, cv.height) * 0.78;
+      boardCtx.save(); boardCtx.globalAlpha = alpha;
+      boardCtx.drawImage(fanImage, (cv.width - s) / 2, (cv.height - s) / 2, s, s);
+      boardCtx.restore();
+    } else {
+      fanImage.onload = () => redraw();
+    }
+  }
+  // 参考格
+  if (!$('#showGuide').checked) return;
+  boardCtx.save(); boardCtx.strokeStyle = 'rgba(120,90,40,.12)'; boardCtx.lineWidth = 1;
+  const s = Math.min(cv.width, cv.height) * .8; const x = (cv.width - s) / 2, y = (cv.height - s) / 2;
+  boardCtx.strokeRect(x, y, s, s);
+  boardCtx.beginPath(); boardCtx.moveTo(cv.width/2,y); boardCtx.lineTo(cv.width/2,y+s);
+  boardCtx.moveTo(x,cv.height/2); boardCtx.lineTo(x+s,cv.height/2); boardCtx.stroke();
+  boardCtx.restore();
+}
+function undoStroke() { strokes.pop(); redraw(); }
+function clearBoard() { strokes = []; redraw(); }
+async function loadBoardGlyphs() {
+  try {
+    const kw = (($('#boardSearch') && $('#boardSearch').value) || '').trim();
+    const url = '/api/words?size=48' + (kw ? '&keyword=' + encodeURIComponent(kw) : '');
+    const d = await api(url);
+    const box = $('#boardGlyphs');
+    const items = d.items || [];
+    box.innerHTML = items.length
+      ? items.map(w => `<div class="fan-card" data-fan="${w.glyph}" title="${esc(w.cn)}${w.na ? ' · 纳西语 ' + esc(w.na) : ''}" onclick="setFan('${w.glyph}')">` +
+          `<img loading="lazy" src="${w.glyph}" alt="${esc(w.cn)}">` +
+          `<span class="fc-cn">${esc(w.cn)}</span>` +
+          (w.na ? `<span class="fc-na">${esc(w.na)}</span>` : '') + `</div>`).join('')
+      : '<div class="board-empty">未找到匹配的字，换个词试试</div>';
+    // 默认选中第一个范字（搜索时若当前选中项仍在新列表里则保留）
+    const stillThere = items.some(w => w.glyph === fanSrc);
+    if (items.length && !stillThere) setFan(items[0].glyph);
+    else $$('#boardGlyphs .fan-card').forEach(el => el.classList.toggle('on', el.dataset.fan === fanSrc));
+  } catch (e) {}
+}
+function setFan(src) {
+  const f = $('#fanImg'); if (f) { f.src = src; f.style.display = 'block'; }
+  $$('#boardGlyphs .fan-card').forEach(el => el.classList.toggle('on', el.dataset.fan === src));
+  fanSrc = src; redraw();
+  const st = $('#boardStatus'); if (st) st.textContent = '已选范字 · 在中央临摹 · ' + strokes.length + ' 笔';
+}
+function saveBoard() {
+  const data = $('#boardCanvas').toDataURL('image/png');
+  const a = document.createElement('a'); a.href = data; a.download = 'dongba-board.png'; a.click();
+}
+async function uploadBoard() {
+  const cv = $('#boardCanvas');
+  cv.toBlob(async blob => {
+    const fd = new FormData(); fd.append('file', blob, 'board.png'); fd.__dataUrl = data;
+    fd.append('token', token()); fd.append('kind', 'board');
+    try {
+      const res = await fetch(API + '/api/works', { method: 'POST', body: fd });
+      const j = await res.json();
+      alert(j.code === 0 ? '作品已保存到云端' : '保存失败：' + j.message);
+    } catch (e) { alert('保存失败，请检查后端是否运行'); }
+  }, 'image/png');
+}
+
+/* ---------- 助手 ---------- */
+function updateAli(routePath) {
+  const ali = $('#ali');
+  if (!ali) return;
+  ali.classList.toggle('home', routePath === '/');
+}
+/* ---------- 助手换装：三套形象一目了然，点击即换 ---------- */
+const ALI_OUTFITS = [
+  { file: 'ali-default.png', name: '日常装' },
+  { file: 'ali-moon.png', name: '月下装' },
+  { file: 'ali-festival.png', name: '节庆装' }
+];
+function aliSrc(name) {
+  return (typeof __ali === 'function') ? __ali(name) : __ALI_DEFAULT__;
+}
+function renderDressOpts() {
+  const box = $('#dressOpts'); if (!box) return;
+  box.innerHTML = ALI_OUTFITS.map(o =>
+    `<button class="dress-opt${S.aliOutfit === o.file ? ' on' : ''}" onclick="setAliOutfit('${o.file}')">
+       <img src="${aliSrc(o.file)}" alt="${esc(o.name)}"><span>${esc(o.name)}</span>
+     </button>`).join('');
+}
+function setAliOutfit(file) {
+  if (!ALI_OUTFITS.some(o => o.file === file)) file = 'ali-default.png';
+  S.aliOutfit = file;
+  localStorage.setItem('dongba_ali_outfit', file);
+  const img = $('#aliImg'); if (img) img.src = aliSrc(file);
+  renderDressOpts();
+}
+function toggleDress(e) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const panel = $('#dressPanel'); if (!panel) return;
+  const open = !panel.classList.contains('show');
+  panel.classList.toggle('show', open);
+  if (open) {
+    renderDressOpts();
+    const ap = $('#aliPanel'); if (ap) ap.classList.remove('show');
+  }
+}
+function dressAli(e) { toggleDress(e); }
+async function openAli() {
+  const dp = $('#dressPanel'); if (dp) dp.classList.remove('show');
+  const panel = $('#aliPanel'); panel.classList.add('show');
+  if (!S.aliIntroShown) {
+    S.aliIntroShown = true;
+    appendMsg('assistant', '你好呀，我是阿丽！东巴文是纳西族千年传承的象形文字，见山画山、见水画水，被誉为"活的象形文字"。我可以带你查字、看四语对照，还能教你在画板上临摹哦～');
+  }
+}
+function closeAli() { $('#aliPanel').classList.remove('show'); }
+function appendMsg(role, text) {
+  const box = $('#aliMsgs');
+  const who = role === 'user' ? '你' : '阿丽';
+  box.innerHTML += `<div class="ali-msg ${role}"><div class="bubble">${esc(text)}<small>${who}</small></div></div>`;
+  box.scrollTop = box.scrollHeight;
+}
+async function sendAli() {
+  const inp = $('#aliInput'), text = inp.value.trim(); if (!text) return;
+  appendMsg('user', text); inp.value = '';
+  try {
+    const d = await api('/api/chat', { method: 'POST', body: { text, token: token() } });
+    setTimeout(() => appendMsg('assistant', d.reply), 300);
+  } catch (e) { appendMsg('assistant', '网络开小差了，稍后再试试～'); }
+}
+
+/* ---------- 滚动显现 ---------- */
+function initReveal() {
+  const els = Array.from(document.querySelectorAll('.reveal'));
+  if (!els.length) return;
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    els.forEach(el => io.observe(el));
+    // 兜底：若元素已在视口内或观察器未触发，确保显现
+    setTimeout(() => els.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight) el.classList.add('in');
+    }), 300);
+  } else {
+    els.forEach(el => el.classList.add('in'));
+  }
+}
+
+/* ---------- 启动 ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  setAliOutfit(S.aliOutfit);
+  // 点击词卡/文章卡之外的空白蒙版即可收起，无需点右上角 ×
+  ['detailPanel', 'articlePanel'].forEach(pid => {
+    const p = document.getElementById(pid);
+    if (p) p.addEventListener('click', ev => {
+      if (ev.target === p) { pid === 'detailPanel' ? closeDetail() : closeArticle(); }
+    });
+  });
+
+  // 小助手回答框：点击面板与头像之外的空白区域即可收起
+  document.addEventListener('click', ev => {
+    const ap = $('#aliPanel');
+    if (!ap || !ap.classList.contains('show')) return;
+    const float = $('#ali');
+    if (ap.contains(ev.target) || (float && float.contains(ev.target))) return;
+    closeAli();
+  });
+
+  route();
+  initFloatField();
+  initBoard();
+  renderSentence();
+  initReveal();
+  // 最终兜底：无论观察器是否工作，3 秒后强制显示所有 reveal，杜绝空白
+  setTimeout(() => document.querySelectorAll('.reveal').forEach(el => el.classList.add('in')), 3000);
+});
+
+</script>
+</body></html>
