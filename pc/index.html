@@ -435,21 +435,32 @@ a{color:inherit;text-decoration:none}
 .tools label{display:block;font-size:.82rem;color:var(--ink2);margin:8px 0}
 .tools input[type=range]{width:100%}
 
-/* 画板：搜索框 + 带汉字的范字卡片 */
-.board-layout{grid-template-columns:230px 1fr}
+/* 画板：电脑端左工具 + 右画布（参照手机端交互，仅位置在左） */
+.board-layout.pc-board{grid-template-columns:300px 1fr;align-items:start}
+.pc-board-tools{display:flex;flex-direction:column;gap:14px;padding:0;border:none;background:none}
 .board-search{width:100%;padding:8px 10px;font-size:.84rem;border:1px solid var(--line);border-radius:3px;
-  background:#f4ecd8;font-family:inherit;color:var(--ink);outline:none;margin:4px 0 12px}
+  background:#f4ecd8;font-family:inherit;color:var(--ink);outline:none}
 .board-search:focus{border-color:var(--cinnabar)}
-.board-fan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:300px;overflow:auto;padding-right:2px}
-.fan-card{padding:6px 4px;border:1px solid var(--line);border-radius:3px;text-align:center;cursor:pointer;
-  background:#e9dfc8;transition:.18s}
-.fan-card:hover{border-color:var(--cinnabar);background:#fff4e4}
-.fan-card.on{border-color:var(--cinnabar);background:#fff4e4;box-shadow:0 0 0 1px var(--cinnabar)}
-.fan-card img{width:100%;height:52px;object-fit:contain;display:block}
-.fan-card .fc-cn{display:block;font-size:.84rem;font-weight:600;color:var(--ink);margin-top:2px;line-height:1.2}
-.fan-card .fc-na{display:block;font-size:.68rem;color:var(--ink2);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.board-empty{grid-column:1/-1;font-size:.8rem;color:var(--ink2);text-align:center;padding:16px 4px}
-@media(max-width:760px){.board-layout{grid-template-columns:1fr}.board-fan-grid{max-height:220px}}
+.pc-board .pb-block{background:rgba(255,252,244,.7);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.pc-board .pb-label{display:block;font-size:.88rem;font-weight:600;color:var(--ink);letter-spacing:1px;margin-bottom:8px}
+.pc-board .pb-search-line{display:flex;gap:8px;align-items:stretch}
+.pc-board .pb-search-line .board-search{flex:1;min-width:0;padding:10px 12px;font-size:.9rem;height:42px}
+.pc-board .pb-go{flex:none;padding:0 14px;height:42px;border:1px solid var(--cinnabar);background:var(--cinnabar);color:#fff;
+  border-radius:3px;font-size:.84rem;cursor:pointer;font-family:inherit;white-space:nowrap}
+.pc-board .pb-go:active{opacity:.85}
+.pc-board .pb-hit{font-size:.78rem;color:var(--ink2);margin:8px 0 0;min-height:1.1em}
+.pc-board .pb-hit b{color:var(--cinnabar)}
+.pc-board .pb-inline{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink2);margin-right:14px}
+.pc-board .pb-inline input[type=range]{width:110px;accent-color:var(--cinnabar)}
+.pc-board .pb-sub{display:flex;flex-direction:column;gap:6px}
+.pc-board .pb-range-line{display:flex;align-items:center;gap:10px}
+.pc-board .pb-range-line input[type=range]{flex:1;accent-color:var(--cinnabar)}
+.pc-board .pb-range-min,.pc-board .pb-range-max{font-size:.76rem;color:var(--ink2)}
+.pc-board .pb-range-val{min-width:26px;text-align:right;font-size:.84rem;color:var(--cinnabar);font-weight:600}
+.pc-board .pb-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pc-board .pb-actions .btn{width:100%;white-space:nowrap}
+.pc-board .board-status{margin:0}
+@media(max-width:760px){.board-layout.pc-board{grid-template-columns:1fr}}
 
 /* 分页 */
 .pager .btn{margin:0 2px}
@@ -694,28 +705,44 @@ window.fetch = function(input, opts){
 <section class="view" id="board">
   <div class="board-wrap">
     <div class="sec-head"><span class="num">肆 · 临摹</span><h2>临摹画板</h2></div>
-    <div class="board-layout">
-      <aside class="tools">
-        <h4>范字</h4>
-        <input type="search" id="boardSearch" class="board-search" placeholder="搜汉字 / 拼音 / 谐音" autocomplete="off" oninput="loadBoardGlyphs()">
-        <img id="fanImg" style="display:none;width:100%;border:1px solid var(--line);margin-bottom:10px">
-        <div class="board-fan-grid" id="boardGlyphs"></div>
-        <h4 style="margin-top:16px">笔墨</h4>
-        <div class="ink-swatches" id="inkSwatches">
-          <button type="button" class="ink-dot on" data-color="#26221c" style="background:#26221c" title="墨黑" onclick="pickInk(this)"></button>
-          <button type="button" class="ink-dot" data-color="#a8342a" style="background:#a8342a" title="朱砂" onclick="pickInk(this)"></button>
-          <button type="button" class="ink-dot" data-color="#8a5a2b" style="background:#8a5a2b" title="赭石" onclick="pickInk(this)"></button>
-          <button type="button" class="ink-dot" data-color="#2f4f6f" style="background:#2f4f6f" title="靛蓝" onclick="pickInk(this)"></button>
-          <button type="button" class="ink-dot" data-color="#4a6b5d" style="background:#4a6b5d" title="草绿" onclick="pickInk(this)"></button>
-          <button type="button" class="ink-dot" data-color="#b08d4f" style="background:#b08d4f" title="泥金" onclick="pickInk(this)"></button>
-          <button type="button" class="ink-dot" data-color="#f7f0df" style="background:#f7f0df" title="宣白" onclick="pickInk(this)"></button>
+    <div class="board-layout pc-board">
+      <!-- 左侧：找范字 / 笔墨 / 线条粗细（参照手机端，仅位置在左） -->
+      <aside class="tools pc-board-tools">
+        <div class="pb-block">
+          <label class="pb-label" for="boardSearch">找范字</label>
+          <div class="pb-search-line">
+            <input type="search" id="boardSearch" class="board-search" placeholder="输入汉字，如：阳光、树、鱼、家" autocomplete="off" oninput="onBoardSearch()">
+            <button type="button" class="pb-go" onclick="onBoardSearch()">铺入画布</button>
+          </div>
+          <div class="pb-hit" id="boardHit">输入汉字，对应的东巴文字形会自动铺在右侧画布中</div>
         </div>
-        <label>自定义墨色 <input type="color" id="inkColor" value="#26221c" onchange="pickInkFromInput()"></label><br>
-        <label>笔触 <input type="range" id="penSize" min="1" max="24" value="6" onchange="applyPen()"></label><br>
-        <label>范字浓度 <input type="range" id="fadeRange" min="10" max="80" value="30" onchange="redraw()"></label><br>
-        <label><input type="checkbox" id="showGuide" checked onchange="redraw()"> 参考格</label>
-        <p style="font-size:.72rem;color:var(--ink2);opacity:.75;margin:6px 0 0">可按汉字搜索范字，选好后画布中央会铺上淡色字形，照着描即可。</p>
-        <div class="board-actions" style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px">
+        <div class="pb-block">
+          <label class="pb-label">笔墨</label>
+          <div class="ink-swatches" id="inkSwatches">
+            <button type="button" class="ink-dot on" data-color="#26221c" style="background:#26221c" title="墨黑" onclick="pickInk(this)"></button>
+            <button type="button" class="ink-dot" data-color="#a8342a" style="background:#a8342a" title="朱砂" onclick="pickInk(this)"></button>
+            <button type="button" class="ink-dot" data-color="#8a5a2b" style="background:#8a5a2b" title="赭石" onclick="pickInk(this)"></button>
+            <button type="button" class="ink-dot" data-color="#2f4f6f" style="background:#2f4f6f" title="靛蓝" onclick="pickInk(this)"></button>
+            <button type="button" class="ink-dot" data-color="#4a6b5d" style="background:#4a6b5d" title="草绿" onclick="pickInk(this)"></button>
+            <button type="button" class="ink-dot" data-color="#b08d4f" style="background:#b08d4f" title="泥金" onclick="pickInk(this)"></button>
+            <button type="button" class="ink-dot" data-color="#f7f0df" style="background:#f7f0df" title="宣白" onclick="pickInk(this)"></button>
+          </div>
+          <label class="pb-inline">自定义墨色 <input type="color" id="inkColor" value="#26221c" onchange="pickInkFromInput()"></label>
+        </div>
+        <div class="pb-block">
+          <label class="pb-label" for="penSize">线条粗细</label>
+          <div class="pb-range-line">
+            <span class="pb-range-min">细</span>
+            <input type="range" id="penSize" min="1" max="24" value="6" oninput="applyPen()">
+            <span class="pb-range-max">粗</span>
+            <span class="pb-range-val" id="penVal">6</span>
+          </div>
+        </div>
+        <div class="pb-block pb-sub">
+          <label class="pb-inline">范字浓度 <input type="range" id="fadeRange" min="10" max="80" value="45" onchange="redraw()"></label>
+          <label class="pb-inline"><input type="checkbox" id="showGuide" checked onchange="redraw()"> 参考格</label>
+        </div>
+        <div class="board-actions pb-actions">
           <button class="btn" onclick="undoStroke()">撤销</button>
           <button class="btn" onclick="clearBoard()">清空</button>
           <button class="btn" onclick="saveBoard()">保存PNG</button>
@@ -1339,7 +1366,7 @@ function initBoard() {
   const box = cv.parentElement;
   function size() { cv.width = box.clientWidth; cv.height = box.clientHeight || 460; }
   size(); boardCtx = cv.getContext('2d'); boardCtx.lineCap = 'round'; boardCtx.lineJoin = 'round';
-  window.addEventListener('resize', size);
+  window.addEventListener('resize', () => { size(); redraw(); });
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   cv.addEventListener('pointerdown', e => { drawing = true; curStroke = [pos(e)]; curColor = $('#inkColor').value; curSize = parseInt($('#penSize').value) || 6; });
   cv.addEventListener('pointermove', e => {
@@ -1354,6 +1381,7 @@ function initBoard() {
   loadBoardGlyphs();
 }
 function applyPen() {
+  const pv = $('#penVal'); if (pv) pv.textContent = $('#penSize').value;
   if (!boardCtx) return;
   boardCtx.strokeStyle = $('#inkColor').value;
   boardCtx.lineWidth = parseInt($('#penSize').value);
@@ -1420,25 +1448,33 @@ async function loadBoardGlyphs() {
     const kw = (($('#boardSearch') && $('#boardSearch').value) || '').trim();
     const url = '/api/words?size=48' + (kw ? '&keyword=' + encodeURIComponent(kw) : '');
     const d = await api(url);
-    const box = $('#boardGlyphs');
+    const hit = $('#boardHit');
     const items = d.items || [];
-    box.innerHTML = items.length
-      ? items.map(w => `<div class="fan-card" data-fan="${w.glyph}" title="${esc(w.cn)}${w.na ? ' · 纳西语 ' + esc(w.na) : ''}" onclick="setFan('${w.glyph}')">` +
-          `<img src="${w.glyph}" alt="${esc(w.cn)}">` +
-          `<span class="fc-cn">${esc(w.cn)}</span>` +
-          (w.na ? `<span class="fc-na">${esc(w.na)}</span>` : '') + `</div>`).join('')
-      : '<div class="board-empty">未找到匹配的字，换个词试试</div>';
-    // 默认选中第一个范字（搜索时若当前选中项仍在新列表里则保留）
-    const stillThere = items.some(w => w.glyph === fanSrc);
-    if (items.length && !stillThere) setFan(items[0].glyph);
-    else $$('#boardGlyphs .fan-card').forEach(el => el.classList.toggle('on', el.dataset.fan === fanSrc));
+    if (kw) {
+      // 输入汉字 → 精确匹配优先，否则取第一个，直接铺入画布
+      if (items.length) {
+        const best = items.find(w => w.cn === kw) || items[0];
+        setFan(best.glyph, best.cn);
+      } else if (hit) {
+        hit.textContent = '没找到「' + kw + '」对应的东巴文字形';
+      }
+    } else {
+      // 无关键词：默认铺入第一个范字
+      if (items.length && !fanSrc) setFan(items[0].glyph, items[0].cn);
+      else if (hit) hit.textContent = '输入汉字，对应的东巴文字形会自动铺在右侧画布中';
+    }
   } catch (e) {}
 }
-function setFan(src) {
-  const f = $('#fanImg'); if (f) { f.src = src; f.style.display = 'block'; }
-  $$('#boardGlyphs .fan-card').forEach(el => el.classList.toggle('on', el.dataset.fan === src));
+function setFan(src, cn) {
   fanSrc = src; redraw();
+  const hit = $('#boardHit');
+  if (hit) hit.innerHTML = cn ? '已铺入「<b>' + esc(cn) + '</b>」的东巴文字形，照着描即可' : '已铺入范字，照着描即可';
   const st = $('#boardStatus'); if (st) st.textContent = '已选范字 · 在中央临摹 · ' + strokes.length + ' 笔';
+}
+let _boardSearchTimer = null;
+function onBoardSearch() {
+  clearTimeout(_boardSearchTimer);
+  _boardSearchTimer = setTimeout(loadBoardGlyphs, 180);
 }
 function saveBoard() {
   const data = $('#boardCanvas').toDataURL('image/png');
