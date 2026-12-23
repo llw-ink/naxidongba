@@ -1407,13 +1407,16 @@ function applyPen() {
   boardCtx.strokeStyle = $('#inkColor').value;
   boardCtx.lineWidth = parseInt($('#penSize').value);
 }
+function drawStrokeOn(ctx, pts, color, size) {
+  if (!ctx) return;
+  ctx.strokeStyle = color || '#26221c';
+  ctx.lineWidth = size || 6;
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+  ctx.stroke();
+}
 function drawStroke(pts, color, size) {
-  if (!boardCtx) return;
-  boardCtx.strokeStyle = color || $('#inkColor').value;
-  boardCtx.lineWidth = size || parseInt($('#penSize').value) || 6;
-  boardCtx.beginPath();
-  pts.forEach((p, i) => i ? boardCtx.lineTo(p.x, p.y) : boardCtx.moveTo(p.x, p.y));
-  boardCtx.stroke();
+  drawStrokeOn(boardCtx, pts, color || ($('#inkColor') && $('#inkColor').value), size || parseInt($('#penSize').value) || 6);
 }
 function pickInk(btn) {
   const color = btn.dataset.color;
@@ -1497,13 +1500,26 @@ function onBoardSearch() {
   clearTimeout(_boardSearchTimer);
   _boardSearchTimer = setTimeout(loadBoardGlyphs, 180);
 }
+// 只导出用户所写字形（白底 + 笔迹），不带范字与参考格
+function makeResultCanvas() {
+  const cv = $('#boardCanvas'); if (!cv) return null;
+  const out = document.createElement('canvas');
+  out.width = cv.width; out.height = cv.height;
+  const c = out.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, out.width, out.height);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  strokes.forEach(s => drawStrokeOn(c, s.pts, s.color, s.size));
+  return out;
+}
 function saveBoard() {
-  const data = $('#boardCanvas').toDataURL('image/png');
-  const a = document.createElement('a'); a.href = data; a.download = 'dongba-board.png'; a.click();
+  const out = makeResultCanvas(); if (!out) return;
+  const a = document.createElement('a');
+  a.href = out.toDataURL('image/png'); a.download = 'dongba-board.png'; a.click();
 }
 async function uploadBoard() {
-  const cv = $('#boardCanvas');
-  cv.toBlob(async blob => {
+  const out = makeResultCanvas(); if (!out) return;
+  out.toBlob(async blob => {
+    const data = out.toDataURL('image/png');
     const fd = new FormData(); fd.append('file', blob, 'board.png'); fd.__dataUrl = data;
     fd.append('token', token()); fd.append('kind', 'board');
     try {
