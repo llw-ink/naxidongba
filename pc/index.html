@@ -437,14 +437,15 @@ a{color:inherit;text-decoration:none}
 
 /* 画板：电脑端左工具 + 右画布（参照手机端交互，仅位置在左） */
 .board-layout.pc-board{grid-template-columns:300px 1fr;align-items:start}
-.pc-board-tools{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:0;border:none;background:none}
+.pc-board-tools{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0;border:none;background:none}
 .board-search{width:100%;padding:8px 10px;font-size:.84rem;border:1px solid var(--line);border-radius:3px;
   background:#f4ecd8;font-family:inherit;color:var(--ink);outline:none}
 .board-search:focus{border-color:var(--cinnabar)}
 .pc-board .pb-block{background:rgba(255,252,244,.7);border:1px solid var(--line);border-radius:6px;
-  padding:12px 14px;height:140px;display:flex;flex-direction:column;justify-content:center}
+  padding:10px 14px;display:flex;flex-direction:column;justify-content:center}
+.pc-board .pb-tools-block{height:96px}
 .pc-board .pb-label{display:block;font-size:.88rem;font-weight:600;color:var(--ink);letter-spacing:1px;margin-bottom:6px}
-.pc-board .ink-swatches{margin:4px 0 8px}
+.pc-board .ink-swatches{margin:4px 0 0}
 .pc-board .ink-swatches .ink-dot{width:24px;height:24px}
 .pc-board .pb-search-line{display:flex;gap:8px;align-items:stretch}
 .pc-board .pb-search-line .board-search{flex:1;min-width:0;padding:8px 10px;font-size:.86rem;height:40px}
@@ -460,9 +461,12 @@ a{color:inherit;text-decoration:none}
 .pc-board .pb-range-line input[type=range]{flex:1;accent-color:var(--cinnabar)}
 .pc-board .pb-range-min,.pc-board .pb-range-max{font-size:.76rem;color:var(--ink2)}
 .pc-board .pb-range-val{min-width:26px;text-align:right;font-size:.84rem;color:var(--cinnabar);font-weight:600}
-.pc-board .pb-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pc-board .pb-actions .btn{width:100%;white-space:nowrap;padding:10px 8px;font-size:.86rem;letter-spacing:1px}
-.pc-board .board-status{margin:0;text-align:center}
+/* 画布下方横向按钮方框：与画布同宽对齐 */
+.pc-board .board-main{display:flex;flex-direction:column;gap:10px}
+.pc-action-bar{background:rgba(255,252,244,.7);border:1px solid var(--line);border-radius:3px;padding:10px}
+.pc-action-bar .pb-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pc-action-bar .pb-actions .btn{width:100%;white-space:nowrap;padding:9px 4px;font-size:.84rem;letter-spacing:1px}
+.pc-board .board-status{margin:0;text-align:center;font-size:.8rem}
 @media(max-width:760px){.board-layout.pc-board{grid-template-columns:1fr}}
 
 /* 分页 */
@@ -719,7 +723,7 @@ window.fetch = function(input, opts){
           </div>
           <div class="pb-hit" id="boardHit">输入汉字，对应的东巴文字形会自动铺在右侧画布中</div>
         </div>
-        <div class="pb-block">
+        <div class="pb-block pb-tools-block">
           <label class="pb-label">笔墨</label>
           <div class="ink-swatches" id="inkSwatches">
             <button type="button" class="ink-dot on" data-color="#26221c" style="background:#26221c" title="墨黑" onclick="pickInk(this)"></button>
@@ -730,9 +734,9 @@ window.fetch = function(input, opts){
             <button type="button" class="ink-dot" data-color="#b08d4f" style="background:#b08d4f" title="泥金" onclick="pickInk(this)"></button>
             <button type="button" class="ink-dot" data-color="#f7f0df" style="background:#f7f0df" title="宣白" onclick="pickInk(this)"></button>
           </div>
-          <label class="pb-inline">自定义墨色 <input type="color" id="inkColor" value="#26221c" onchange="pickInkFromInput()"></label>
+          <input type="color" id="inkColor" value="#26221c" style="display:none" aria-hidden="true">
         </div>
-        <div class="pb-block">
+        <div class="pb-block pb-tools-block">
           <label class="pb-label" for="penSize">线条粗细</label>
           <div class="pb-range-line">
             <span class="pb-range-min">细</span>
@@ -741,20 +745,22 @@ window.fetch = function(input, opts){
             <span class="pb-range-val" id="penVal">6</span>
           </div>
         </div>
-        <div class="pb-block pb-sub">
+        <div class="pb-block pb-sub pb-tools-block">
           <label class="pb-inline">范字浓度 <input type="range" id="fadeRange" min="10" max="80" value="45" onchange="redraw()"></label>
           <label class="pb-inline"><input type="checkbox" id="showGuide" checked onchange="redraw()"> 参考格</label>
         </div>
-        <div class="board-actions pb-actions">
-          <button class="btn" onclick="undoStroke()">撤销</button>
-          <button class="btn" onclick="clearBoard()">清空</button>
-          <button class="btn" onclick="saveBoard()">保存PNG</button>
-          <button class="btn primary" onclick="uploadBoard()">存云端</button>
-        </div>
-        <div class="board-status" id="boardStatus">0 笔</div>
       </aside>
       <div class="board-main">
         <div class="canvas-box"><canvas id="boardCanvas"></canvas></div>
+        <div class="pc-action-bar">
+          <div class="board-actions pb-actions">
+            <button class="btn" onclick="undoStroke()">撤销</button>
+            <button class="btn" onclick="clearBoard()">清空</button>
+            <button class="btn" onclick="saveBoard()">保存PNG</button>
+            <button class="btn primary" onclick="uploadBoard()">存云端</button>
+          </div>
+        </div>
+        <div class="board-status" id="boardStatus">0 笔</div>
       </div>
     </div>
   </div>
