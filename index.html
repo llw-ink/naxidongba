@@ -430,16 +430,7 @@ a{color:inherit;text-decoration:none}
 .board-search{width:100%;padding:8px 10px;font-size:.84rem;border:1px solid var(--line);border-radius:3px;
   background:#f4ecd8;font-family:inherit;color:var(--ink);outline:none;margin:4px 0 12px}
 .board-search:focus{border-color:var(--cinnabar)}
-.board-fan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:300px;overflow:auto;padding-right:2px}
-.fan-card{padding:6px 4px;border:1px solid var(--line);border-radius:3px;text-align:center;cursor:pointer;
-  background:#e9dfc8;transition:.18s}
-.fan-card:hover{border-color:var(--cinnabar);background:#fff4e4}
-.fan-card.on{border-color:var(--cinnabar);background:#fff4e4;box-shadow:0 0 0 1px var(--cinnabar)}
-.fan-card img{width:100%;height:52px;object-fit:contain;display:block}
-.fan-card .fc-cn{display:block;font-size:.84rem;font-weight:600;color:var(--ink);margin-top:2px;line-height:1.2}
-.fan-card .fc-na{display:block;font-size:.68rem;color:var(--ink2);opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.board-empty{grid-column:1/-1;font-size:.8rem;color:var(--ink2);text-align:center;padding:16px 4px}
-@media(max-width:760px){.board-layout{grid-template-columns:1fr}.board-fan-grid{max-height:220px}}
+@media(max-width:760px){.board-layout{grid-template-columns:1fr}}
 
 /* ===== 手机端竖排画板：画布在上 → 搜索框 → 笔墨 → 线条粗细 ===== */
 .phone-board{display:flex;flex-direction:column;gap:14px;max-width:680px;margin:0 auto}
@@ -455,8 +446,6 @@ a{color:inherit;text-decoration:none}
 .pb-go:active{opacity:.85}
 .pb-hit{font-size:.78rem;color:var(--ink2);margin:8px 0 0;min-height:1.1em}
 .pb-hit b{color:var(--cinnabar)}
-.phone-board .board-fan-grid{grid-template-columns:repeat(4,1fr);max-height:200px;margin-top:8px}
-.phone-board .fan-card img{height:44px}
 .pb-inline{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;color:var(--ink2);margin-right:16px}
 .pb-inline input[type=range]{width:120px;accent-color:var(--cinnabar)}
 .pb-sub{display:flex;flex-wrap:wrap;gap:8px 0}
@@ -466,7 +455,7 @@ a{color:inherit;text-decoration:none}
 .pb-range-val{min-width:26px;text-align:right;font-size:.84rem;color:var(--cinnabar);font-weight:600}
 .pb-actions{display:flex;flex-wrap:wrap;gap:8px}
 .pb-actions .btn{flex:1;min-width:70px}
-@media(max-width:420px){.phone-board #boardCanvas{height:300px}.phone-board .board-fan-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:420px){.phone-board #boardCanvas{height:300px}}
 
 /* 分页 */
 .pager .btn{margin:0 2px}
@@ -720,7 +709,6 @@ window.fetch = function(input, opts){
           <button type="button" class="pb-go" onclick="onBoardSearch()">铺入画布</button>
         </div>
         <div class="pb-hit" id="boardHit">输入汉字，对应的东巴文字形会自动铺在上方画布中</div>
-        <div class="board-fan-grid" id="boardGlyphs"></div>
       </div>
 
       <!-- ③ 笔墨 -->
@@ -1437,15 +1425,8 @@ async function loadBoardGlyphs() {
     const kw = (($('#boardSearch') && $('#boardSearch').value) || '').trim();
     const url = '/api/words?size=48' + (kw ? '&keyword=' + encodeURIComponent(kw) : '');
     const d = await api(url);
-    const box = $('#boardGlyphs');
     const hit = $('#boardHit');
     const items = d.items || [];
-    box.innerHTML = items.length
-      ? items.map(w => `<div class="fan-card" data-fan="${w.glyph}" title="${esc(w.cn)}${w.na ? ' · 纳西语 ' + esc(w.na) : ''}" onclick="setFan('${w.glyph}','${esc(w.cn)}')">` +
-          `<img loading="lazy" src="${w.glyph}" alt="${esc(w.cn)}">` +
-          `<span class="fc-cn">${esc(w.cn)}</span>` +
-          (w.na ? `<span class="fc-na">${esc(w.na)}</span>` : '') + `</div>`).join('')
-      : (kw ? '<div class="board-empty">未找到「' + esc(kw) + '」，换个汉字试试</div>' : '');
     if (kw) {
       // 输入汉字 → 精确匹配优先，否则取第一个，直接铺入画布
       if (items.length) {
@@ -1456,15 +1437,12 @@ async function loadBoardGlyphs() {
       }
     } else {
       // 无关键词：默认铺入第一个范字
-      const stillThere = items.some(w => w.glyph === fanSrc);
-      if (items.length && !stillThere) setFan(items[0].glyph, items[0].cn);
+      if (items.length && !fanSrc) setFan(items[0].glyph, items[0].cn);
       else if (hit) hit.textContent = '输入汉字，对应的东巴文字形会自动铺在上方画布中';
-      $$('#boardGlyphs .fan-card').forEach(el => el.classList.toggle('on', el.dataset.fan === fanSrc));
     }
   } catch (e) {}
 }
 function setFan(src, cn) {
-  $$('#boardGlyphs .fan-card').forEach(el => el.classList.toggle('on', el.dataset.fan === src));
   fanSrc = src; redraw();
   const hit = $('#boardHit');
   if (hit) hit.innerHTML = cn ? '已铺入「<b>' + esc(cn) + '</b>」的东巴文字形，照着描即可' : '已铺入范字，照着描即可';
